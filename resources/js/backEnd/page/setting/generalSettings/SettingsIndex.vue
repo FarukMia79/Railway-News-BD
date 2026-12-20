@@ -1,0 +1,238 @@
+<template>
+    <div class="max-w-5xl mx-auto font-sans">
+        <div class="mb-8">
+            <h1 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center"><i class="fa-solid fa-gears"></i></span>
+                জেনারেল সেটিংস
+            </h1>
+            <p class="text-sm text-slate-500 mt-2">ওয়েবসাইটের নাম, লোগো, যোগাযোগের তথ্য এবং সোশ্যাল লিঙ্ক এখান থেকে ম্যানেজ করুন।</p>
+        </div>
+
+        <div v-if="loading" class="space-y-6">
+            <div v-for="i in 3" :key="i" class="h-48 bg-white rounded-3xl border border-slate-100 animate-pulse"></div>
+        </div>
+
+        <form v-else @submit.prevent="save" class="space-y-6">
+
+            <!-- identity -->
+            <section class="card">
+                <header class="card-head"><i class="fa-solid fa-id-card text-sky-500"></i> সাইটের পরিচয়</header>
+                <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-5">
+                        <div>
+                            <label class="lbl">ওয়েবসাইটের নাম <span class="text-rose-500">*</span></label>
+                            <input v-model="form.site_name" type="text" class="inp font-bold">
+                            <p v-if="err('site_name')" class="errtxt">{{ err('site_name') }}</p>
+                        </div>
+                        <div>
+                            <label class="lbl">ট্যাগলাইন (Slogan)</label>
+                            <input v-model="form.site_tagline" type="text" class="inp">
+                        </div>
+                        <div>
+                            <label class="lbl">ফুটার কপিরাইট লেখা</label>
+                            <input v-model="form.footer_text" type="text" class="inp">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- logo -->
+                        <div class="upload-box">
+                            <p class="upload-title">লোগো</p>
+                            <div class="h-20 flex items-center justify-center">
+                                <img v-if="logoPreview" :src="logoPreview" class="max-h-20 max-w-full object-contain" alt="">
+                                <i v-else class="fa-regular fa-image text-3xl text-slate-300"></i>
+                            </div>
+                            <label class="upload-btn">
+                                <input type="file" accept="image/*" class="hidden" @change="pick($event, 'logo')">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> আপলোড
+                            </label>
+                            <button v-if="logoPreview" type="button" @click="removeImg('logo')" class="text-[11px] text-rose-500 hover:underline cursor-pointer">মুছে ফেলুন</button>
+                            <p v-if="err('logo')" class="errtxt">{{ err('logo') }}</p>
+                        </div>
+                        <!-- favicon -->
+                        <div class="upload-box">
+                            <p class="upload-title">ফেভিকন</p>
+                            <div class="h-20 flex items-center justify-center">
+                                <img v-if="faviconPreview" :src="faviconPreview" class="w-12 h-12 object-contain" alt="">
+                                <i v-else class="fa-solid fa-globe text-3xl text-slate-300"></i>
+                            </div>
+                            <label class="upload-btn">
+                                <input type="file" accept="image/png,image/jpeg,image/webp,.ico" class="hidden" @change="pick($event, 'favicon')">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> আপলোড
+                            </label>
+                            <button v-if="faviconPreview" type="button" @click="removeImg('favicon')" class="text-[11px] text-rose-500 hover:underline cursor-pointer">মুছে ফেলুন</button>
+                            <p v-if="err('favicon')" class="errtxt">{{ err('favicon') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- contact -->
+            <section class="card">
+                <header class="card-head"><i class="fa-solid fa-address-book text-emerald-500"></i> যোগাযোগের তথ্য</header>
+                <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="lbl">অফিস ইমেইল</label>
+                        <input v-model="form.contact_email" type="email" class="inp">
+                        <p v-if="err('contact_email')" class="errtxt">{{ err('contact_email') }}</p>
+                    </div>
+                    <div>
+                        <label class="lbl">ফোন নম্বর</label>
+                        <input v-model="form.contact_phone" type="text" class="inp">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="lbl">অফিসের ঠিকানা</label>
+                        <textarea v-model="form.contact_address" rows="2" class="inp"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- social -->
+            <section class="card">
+                <header class="card-head"><i class="fa-solid fa-share-nodes text-pink-500"></i> সোশ্যাল মিডিয়া প্রোফাইল</header>
+                <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div v-for="s in socials" :key="s.key">
+                        <div class="relative">
+                            <i class="absolute left-4 top-1/2 -translate-y-1/2 text-xl" :class="s.icon"></i>
+                            <input v-model="form[s.key]" type="url" :placeholder="s.label + ' URL (https://...)'" class="inp pl-12">
+                        </div>
+                        <p v-if="err(s.key)" class="errtxt">{{ err(s.key) }}</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- maintenance -->
+            <section class="card" :class="form.maintenance_mode ? 'ring-2 ring-rose-300' : ''">
+                <div class="p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-rose-100 p-3 rounded-2xl text-rose-600 mt-1"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">মেইনটেন্যান্স মোড</h4>
+                            <p class="text-sm text-slate-400">চালু করলে সাধারণ পাঠকরা সাইটের বদলে "রক্ষণাবেক্ষণ চলছে" পেজ দেখবেন। অ্যাডমিন প্যানেল স্বাভাবিক থাকবে।</p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input v-model="form.maintenance_mode" type="checkbox" class="sr-only peer">
+                        <div class="w-14 h-7 bg-slate-200 rounded-full peer peer-checked:bg-rose-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:after:translate-x-7"></div>
+                    </label>
+                </div>
+            </section>
+
+            <div class="sticky bottom-4 z-10 bg-white/80 backdrop-blur-md p-4 rounded-2xl border border-slate-100 shadow-2xl flex justify-center">
+                <button type="submit" :disabled="saving" class="btn-primary">
+                    <i class="fa-solid" :class="saving ? 'fa-circle-notch animate-spin' : 'fa-cloud-arrow-up'"></i>
+                    {{ saving ? 'সেভ হচ্ছে...' : 'সব সেটিংস সেভ করুন' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue';
+import { loadSite } from '../../../../Helpers/Site';
+
+const KEYS = ['site_name', 'site_tagline', 'footer_text', 'contact_email', 'contact_phone', 'contact_address',
+    'facebook_url', 'youtube_url', 'twitter_url', 'instagram_url'];
+
+const socials = [
+    { key: 'facebook_url', label: 'Facebook', icon: 'fa-brands fa-facebook text-blue-600' },
+    { key: 'youtube_url', label: 'YouTube', icon: 'fa-brands fa-youtube text-red-600' },
+    { key: 'twitter_url', label: 'Twitter / X', icon: 'fa-brands fa-x-twitter text-slate-800' },
+    { key: 'instagram_url', label: 'Instagram', icon: 'fa-brands fa-instagram text-pink-600' },
+];
+
+const form = reactive({ maintenance_mode: false });
+KEYS.forEach((k) => (form[k] = ''));
+
+const loading = ref(true);
+const saving = ref(false);
+const errors = ref({});
+
+const files = reactive({ logo: null, favicon: null });
+const remove = reactive({ logo: false, favicon: false });
+const logoPreview = ref(null);
+const faviconPreview = ref(null);
+
+const err = (k) => errors.value[k]?.[0];
+
+onMounted(async () => {
+    try {
+        const { data } = await window.axios.get('/api/settings');
+        KEYS.forEach((k) => (form[k] = data.data[k] ?? ''));
+        form.maintenance_mode = !!data.data.maintenance_mode;
+        logoPreview.value = data.data.logo_url;
+        faviconPreview.value = data.data.favicon_url;
+    } catch (e) {
+        window.Notification.error('সেটিংস লোড করা যায়নি। মাইগ্রেশন চালিয়েছেন তো?');
+    } finally {
+        loading.value = false;
+    }
+});
+
+function pick(e, key) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+        window.Notification.image_validation('ছবির সাইজ ২ মেগাবাইটের কম হতে হবে');
+        e.target.value = '';
+        return;
+    }
+    files[key] = file;
+    remove[key] = false;
+    const url = URL.createObjectURL(file);
+    if (key === 'logo') logoPreview.value = url; else faviconPreview.value = url;
+}
+
+function removeImg(key) {
+    files[key] = null;
+    remove[key] = true;
+    if (key === 'logo') logoPreview.value = null; else faviconPreview.value = null;
+}
+
+async function save() {
+    saving.value = true;
+    errors.value = {};
+
+    const fd = new FormData();
+    KEYS.forEach((k) => fd.append(k, form[k] ?? ''));
+    fd.append('maintenance_mode', form.maintenance_mode ? '1' : '0');
+    if (files.logo) fd.append('logo', files.logo);
+    if (files.favicon) fd.append('favicon', files.favicon);
+    if (remove.logo) fd.append('remove_logo', '1');
+    if (remove.favicon) fd.append('remove_favicon', '1');
+
+    try {
+        await window.axios.post('/api/settings', fd);
+        files.logo = files.favicon = null;
+        remove.logo = remove.favicon = false;
+        await loadSite();
+        window.Notification.success('সেটিংস সেভ হয়েছে');
+    } catch (e) {
+        if (e.response?.status === 422) {
+            errors.value = e.response.data.errors || {};
+            window.Notification.error('ফর্মে ভুল আছে, অনুগ্রহ করে ঠিক করুন');
+        } else {
+            window.Notification.error('সেভ করা যায়নি');
+        }
+    } finally {
+        saving.value = false;
+    }
+}
+</script>
+
+<style scoped>
+.card { background: #fff; border-radius: 1.5rem; border: 1px solid #f1f5f9; box-shadow: 0 10px 30px -12px rgba(15, 23, 42, .08); overflow: hidden; }
+.card-head { background: #f8fafc; padding: 1rem 2rem; border-bottom: 1px solid #f1f5f9; font-weight: 800; color: #334155; display: flex; align-items: center; gap: .6rem; }
+.lbl { display: block; font-size: .8rem; font-weight: 700; color: #475569; margin-bottom: .4rem; }
+.inp { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .9rem; padding: .75rem 1rem; outline: none; transition: all .2s; }
+.inp:focus { background: #fff; border-color: #0ea5e9; box-shadow: 0 0 0 4px rgba(14, 165, 233, .1); }
+.errtxt { color: #f43f5e; font-size: .75rem; margin-top: .3rem; }
+.upload-box { border: 2px dashed #e2e8f0; border-radius: 1.25rem; padding: 1rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; background: #f8fafc; }
+.upload-title { font-size: .65rem; font-weight: 800; letter-spacing: .15em; color: #94a3b8; text-transform: uppercase; }
+.upload-btn { font-size: .8rem; font-weight: 700; color: #0284c7; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
+.upload-btn:hover { text-decoration: underline; }
+.btn-primary { background: linear-gradient(90deg, #0284c7, #4f46e5); color: #fff; padding: .9rem 3rem; border-radius: 1rem; font-weight: 800; display: inline-flex; align-items: center; gap: .6rem; box-shadow: 0 10px 25px -8px rgba(79, 70, 229, .5); cursor: pointer; transition: transform .15s; }
+.btn-primary:active { transform: scale(.97); }
+.btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+</style>

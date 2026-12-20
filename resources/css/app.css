@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+@import "@fortawesome/fontawesome-free/css/all.min.css"; 
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.vue'; 
+
+@theme {
+    /* ২. পুরো সাইটের ডিফল্ট ফন্ট  */
+    --font-sans: 'Noto Serif Bengali', 'Siyamrupali', 'Arial', serif;
+}
+
+/* =====================================================================
+   FRONTEND THEME COLORS
+   Admin > Settings > Theme changes these CSS variables. The server injects
+   them in <head> (welcome.blade.php) and resources/js/Helpers/Theme.js
+   keeps them live. Defaults below = the original "classic" look.
+   ===================================================================== */
+:root {
+    --theme-primary: #143478;
+    --theme-secondary: #0d2557;
+    --theme-accent: #d7262d;
+    --theme-highlight: #1b8a3c;
+    --theme-footer: #0b1f4d;
+
+    /* derived shades (automatic) */
+    --theme-primary-dark: color-mix(in srgb, var(--theme-primary) 78%, black);
+    --theme-secondary-dark: color-mix(in srgb, var(--theme-secondary) 80%, black);
+    --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 12%, white);
+    --theme-highlight-dark: color-mix(in srgb, var(--theme-highlight) 75%, black);
+    --theme-footer-line: color-mix(in srgb, var(--theme-footer) 78%, white);
+}
+
+/* usable as: bg-primary, text-accent, border-footer-line, hover:bg-primary-dark ... */
+@theme inline {
+    --color-primary: var(--theme-primary);
+    --color-primary-dark: var(--theme-primary-dark);
+    --color-secondary: var(--theme-secondary);
+    --color-secondary-dark: var(--theme-secondary-dark);
+    --color-accent: var(--theme-accent);
+    --color-accent-soft: var(--theme-accent-soft);
+    --color-highlight: var(--theme-highlight);
+    --color-highlight-dark: var(--theme-highlight-dark);
+    --color-footer: var(--theme-footer);
+    --color-footer-line: var(--theme-footer-line);
+}
+
+/* ---------------------------------------------------------------------
+   Legacy bridge: frontEnd/index.vue still uses hard-coded hex classes.
+   These rules (unlayered => higher priority than Tailwind utilities) map
+   them to the theme variables so the whole home page follows the theme.
+   You can delete a rule once you replace the class in the .vue file.
+   --------------------------------------------------------------------- */
+.site-front .bg-\[\#f00f00\]           { background-color: var(--theme-accent); }
+.site-front .border-\[\#f00f00\]       { border-color: var(--theme-accent); }
+.site-front .border-l-\[\#f00f00\]     { border-left-color: var(--theme-accent); }
+.site-front .bg-\[\#d6effe\]           { background-color: var(--theme-accent-soft); }
+.site-front .text-\[\#d6effe\]         { color: var(--theme-accent-soft); }
+.site-front .text-\[\#337ab7\]         { color: var(--theme-highlight); }
+.site-front .hover\:text-\[\#337ab7\]:hover { color: var(--theme-highlight); }
+.site-front .hover\:text-\[\#f00\]:hover    { color: var(--theme-accent); }
+.site-front .hover\:text-red-600:hover      { color: var(--theme-accent); }
+.site-front .bg-\[\#1879d0\]           { background-color: var(--theme-highlight); }
+.site-front .hover\:bg-\[\#0a4466\]:hover   { background-color: var(--theme-secondary); }
+.site-front .focus\:ring-\[\#1879d0\]:focus { --tw-ring-color: var(--theme-highlight); }
+.site-front .aria-selected\:border-\[\#7719aa\][aria-selected="true"] { border-color: var(--theme-accent); }
