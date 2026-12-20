@@ -1,5 +1,5 @@
 <template>
-    <div class="max-w-5xl mx-auto font-sans">
+    <div class="w-full font-sans">
         <div class="mb-8">
             <h1 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
                 <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i class="fa-solid fa-magnifying-glass-chart"></i></span>
@@ -188,7 +188,7 @@ async function save() {
 .card-head { background: #f8fafc; padding: 1rem 2rem; border-bottom: 1px solid #f1f5f9; font-weight: 800; color: #334155; display: flex; align-items: center; gap: .6rem; }
 .lbl { display: block; font-size: .8rem; font-weight: 700; color: #475569; margin-bottom: .4rem; }
 .inp { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .9rem; padding: .75rem 1rem; outline: none; transition: all .2s; }
-.inp:focus { background: #fff; border-color: #0ea5e9; box-shadow: 0 0 0 4px rgba(14, 165, 233, .1); }
-.btn-primary { background: linear-gradient(90deg, #0284c7, #4f46e5); color: #fff; padding: .9rem 3rem; border-radius: 1rem; font-weight: 800; display: inline-flex; align-items: center; gap: .6rem; box-shadow: 0 10px 25px -8px rgba(79, 70, 229, .5); cursor: pointer; }
+.inp:focus { background: #fff; border-color: var(--theme-primary, #143478); box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-primary, #143478) 12%, transparent); }
+.btn-primary { background: linear-gradient(135deg, var(--theme-primary, #143478), var(--theme-secondary, #0d2557)); color: #fff; padding: .9rem 3rem; border-radius: 1rem; font-weight: 800; display: inline-flex; align-items: center; gap: .6rem; box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--theme-primary, #143478) 45%, transparent); cursor: pointer; }
 .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
 </style>

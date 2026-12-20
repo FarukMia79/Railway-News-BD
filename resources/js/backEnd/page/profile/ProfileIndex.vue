@@ -162,8 +162,8 @@ async function save() {
 .card-head { background: #f8fafc; padding: 1rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 800; color: #334155; display: flex; align-items: center; gap: .6rem; }
 .lbl { display: block; font-size: .8rem; font-weight: 700; color: #475569; margin-bottom: .4rem; }
 .inp { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .9rem; padding: .75rem 1rem; outline: none; transition: all .2s; }
-.inp:focus { background: #fff; border-color: #0ea5e9; box-shadow: 0 0 0 4px rgba(14, 165, 233, .1); }
+.inp:focus { background: #fff; border-color: var(--theme-primary, #143478); box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-primary, #143478) 12%, transparent); }
 .errtxt { color: #f43f5e; font-size: .75rem; margin-top: .3rem; }
-.btn-primary { background: linear-gradient(90deg, #0284c7, #4f46e5); color: #fff; padding: .85rem 2.5rem; border-radius: 1rem; font-weight: 800; display: inline-flex; align-items: center; gap: .6rem; box-shadow: 0 10px 25px -8px rgba(79, 70, 229, .5); cursor: pointer; }
+.btn-primary { background: linear-gradient(135deg, var(--theme-primary, #143478), var(--theme-secondary, #0d2557)); color: #fff; padding: .85rem 2.5rem; border-radius: 1rem; font-weight: 800; display: inline-flex; align-items: center; gap: .6rem; box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--theme-primary, #143478) 45%, transparent); cursor: pointer; }
 .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
 </style>

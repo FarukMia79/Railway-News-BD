@@ -1,9 +1,9 @@
 <template>
-    <div class="font-sans max-w-[1400px] mx-auto">
+    <div class="font-sans w-full">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
             <div>
                 <h1 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-                    <span class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center"><i class="fa-solid fa-comments"></i></span>
+                    <span class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-comments"></i></span>
                     মন্তব্য ব্যবস্থাপনা
                 </h1>
                 <p class="text-sm text-slate-500 mt-2">পাঠকদের মন্তব্য অনুমোদন, স্প্যাম চিহ্নিত বা মুছে ফেলুন।</p>
@@ -29,7 +29,7 @@
                 <div class="relative w-full lg:w-96">
                     <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
                     <input v-model="search" type="text" placeholder="মন্তব্য, নাম বা ইমেইল দিয়ে খুঁজুন..."
-                        class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-sky-500/10 focus:border-sky-500 transition-all">
+                        class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all">
                 </div>
                 <div v-if="selected.length" class="flex items-center gap-2 flex-wrap">
                     <span class="text-sm font-bold text-slate-500">{{ bn(selected.length) }}টি নির্বাচিত:</span>
@@ -43,7 +43,7 @@
                 <table class="w-full text-left">
                     <thead>
                         <tr class="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                            <th class="px-5 py-3 w-10"><input type="checkbox" :checked="allSelected" @change="toggleAll" class="accent-sky-600 cursor-pointer"></th>
+                            <th class="px-5 py-3 w-10"><input type="checkbox" :checked="allSelected" @change="toggleAll" class="accent-primary cursor-pointer"></th>
                             <th class="px-4 py-3">মন্তব্যকারী</th>
                             <th class="px-4 py-3">মন্তব্য ও খবর</th>
                             <th class="px-4 py-3">অবস্থা</th>
@@ -55,7 +55,7 @@
                         <tr v-if="loading"><td colspan="6" class="py-16 text-center text-slate-400"><i class="fa-solid fa-circle-notch animate-spin"></i> লোড হচ্ছে...</td></tr>
                         <tr v-else-if="!comments.length"><td colspan="6" class="py-16 text-center text-slate-400"><i class="fa-regular fa-comment-dots text-3xl block mb-2"></i> কোনো মন্তব্য পাওয়া যায়নি</td></tr>
                         <tr v-for="c in comments" :key="c.id" class="hover:bg-slate-50/60 transition-colors">
-                            <td class="px-5 py-4"><input type="checkbox" :value="c.id" v-model="selected" class="accent-sky-600 cursor-pointer"></td>
+                            <td class="px-5 py-4"><input type="checkbox" :value="c.id" v-model="selected" class="accent-primary cursor-pointer"></td>
                             <td class="px-4 py-4 whitespace-nowrap">
                                 <div class="flex items-center gap-3">
                                     <span class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-black">{{ c.name.charAt(0) }}</span>

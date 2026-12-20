@@ -214,8 +214,8 @@
                     <div class="flex items-center bg-[#f7f7f7] text-[#333] text-lg border-l-5 border-accent p-2 mb-2">
                         <h4>ফেসবুকে আমরা...</h4>
                     </div>
-                    <div v-if="fbSrc" class="mb-4 flex justify-center">
-                        <iframe :src="fbSrc" width="100%" height="380" style="border:none;overflow:hidden" scrolling="no"
+                    <div v-if="site.settings?.social?.facebook" ref="fbWrap" class="mb-4 flex justify-center w-full">
+                        <iframe v-if="fbSrc" :src="fbSrc" :width="fbWidth" height="380" style="border:none;overflow:hidden" scrolling="no"
                             frameborder="0" allowfullscreen="true" loading="lazy"
                             allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
                     </div>
@@ -239,7 +239,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { Autoplay, Pagination, Navigation } from 'swiper/modules';
 import NewsImage from './components/NewsImage.vue';
@@ -293,10 +293,31 @@ const pairs = computed(() => {
     return out;
 });
 
+const fbWrap = ref(null);
+const fbWidth = ref(0);
+let fbObserver = null;
+
+watch(fbWrap, (el) => {
+    if (fbObserver) {
+        fbObserver.disconnect();
+        fbObserver = null;
+    }
+    if (!el) return;
+    const sync = () => {
+        const w = Math.min(500, Math.max(180, Math.floor(el.clientWidth)));
+        if (w && Math.abs(w - fbWidth.value) >= 4) fbWidth.value = w;
+    };
+    sync();
+    fbObserver = new ResizeObserver(sync);
+    fbObserver.observe(el);
+});
+
+onBeforeUnmount(() => fbObserver?.disconnect());
+
 const fbSrc = computed(() => {
     const url = site.settings?.social?.facebook;
-    if (!url) return '';
-    return `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(url)}&tabs=timeline&width=340&height=380&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true`;
+    if (!url || !fbWidth.value) return '';
+    return `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(url)}&tabs=timeline&width=${fbWidth.value}&height=380&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true`;
 });
 
 function searchByDate() {

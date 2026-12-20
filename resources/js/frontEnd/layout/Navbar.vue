@@ -18,7 +18,7 @@
         <div class="flex flex-col md:flex-row justify-between py-6 items-center gap-6 md:gap-10">
             <div class="w-full md:w-1/3 cursor-pointer">
                 <router-link :to="{ name: 'home' }">
-                    <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="mx-auto md:mx-0 max-h-24">
+                    <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="mx-auto md:mx-0 max-h-28 md:max-h-36 w-auto object-contain">
                 </router-link>
             </div>
             <div class="w-full md:w-2/3 hidden md:block">

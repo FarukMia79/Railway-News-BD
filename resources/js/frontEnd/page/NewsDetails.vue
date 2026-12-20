@@ -19,7 +19,7 @@
 
             <template v-else-if="news">
                 <!-- breadcrumb -->
-                <div class="flex w-full items-center border-b-2 border-primary text-lg">
+                <div class="flex w-full items-stretch border-b-2 border-primary text-lg">
                     <router-link :to="{ name: 'home' }"
                         class="flex items-center whitespace-nowrap bg-primary hover:bg-primary-dark text-white py-1 px-2">
                         <i class="fa-solid fa-house pr-2"></i>প্রচ্ছদ
@@ -28,22 +28,29 @@
                         class="flex items-center whitespace-nowrap bg-[#666666] text-white py-1 px-2">
                         <i class="fa-solid fa-bars pr-2"></i>{{ news.category.name }}
                     </router-link>
-                    <div class="flex-1 bg-accent-soft py-3"></div>
+                    <div class="flex-1 bg-accent-soft"></div>
                 </div>
 
                 <!-- article -->
                 <article>
                     <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold mt-5 mb-3 leading-snug">{{ news.title }}</h1>
-                    <div class="flex">
-                        <img class="w-15.5 h-15.5 rounded-full object-cover" :src="reporterImage" alt="reporter">
-                        <div class="ml-5 flex-1 w-full">
-                            <span class="text-sm md:text-base lg:text-lg text-gray-600">রিপোর্টার: {{ news.reporter.name }}</span>
-                            <div class="flex flex-wrap items-center gap-x-3 border-t border-[#bec9d2] text-sm md:text-base text-gray-600 mb-5">
-                                <span>প্রকাশিত: {{ formatDateTime(news.created_at) }}</span>
-                                <span v-if="news.updated_at !== news.created_at">আপডেট: {{ formatDateTime(news.updated_at) }}</span>
-                                <span><i class="fa-regular fa-eye"></i> {{ bn(news.views) }} বার পঠিত</span>
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                        <div class="flex flex-1 min-w-0">
+                            <img class="w-15.5 h-15.5 rounded-full object-cover shrink-0" :src="reporterImage" alt="reporter">
+                            <div class="ml-5 flex-1 min-w-0">
+                                <span class="text-sm md:text-base lg:text-lg text-gray-600">রিপোর্টার: {{ news.reporter.name }}</span>
+                                <div class="flex flex-wrap items-center gap-x-3 border-t border-[#bec9d2] text-sm md:text-base text-gray-600 pt-0.5">
+                                    <span>প্রকাশিত: {{ formatDateTime(news.created_at) }}</span>
+                                    <span v-if="news.updated_at !== news.created_at">আপডেট: {{ formatDateTime(news.updated_at) }}</span>
+                                    <span><i class="fa-regular fa-eye"></i> {{ bn(news.views) }} বার পঠিত</span>
+                                </div>
                             </div>
                         </div>
+                        <button type="button" @click="showCard = true"
+                            class="inline-flex items-center gap-2 bg-accent hover:bg-primary text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition cursor-pointer shrink-0">
+                            <i class="fa-regular fa-image"></i>
+                            <span>নিউজ কার্ড</span>
+                        </button>
                     </div>
 
                     <div class="w-full mb-5">
@@ -128,12 +135,15 @@
             <SidebarTabs />
         </div>
     </div>
+
+    <NewsCardModal :show="showCard" :news="news" @close="showCard = false" />
 </template>
 
 <script setup>
 import { ref, reactive, computed, watch, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import NewsImage from '../components/NewsImage.vue';
+import NewsCardModal from '../components/NewsCardModal.vue';
 import SidebarTabs from '../components/SidebarTabs.vue';
 import { newsLink, categoryLink } from '../../Helpers/Links';
 import { bn, formatDateTime, timeAgo } from '../../Helpers/Format';
@@ -152,6 +162,7 @@ const errors = ref({});
 const sending = ref(false);
 const done = ref('');
 const copied = ref(false);
+const showCard = ref(false);
 
 const err = (k) => errors.value[k]?.[0];
 const originalTitle = document.title;

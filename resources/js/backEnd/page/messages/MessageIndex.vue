@@ -1,10 +1,10 @@
 <template>
-    <div class="font-sans max-w-[1200px] mx-auto">
+    <div class="font-sans w-full">
         <div class="mb-6">
             <h1 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-fuchsia-600 text-white flex items-center justify-center"><i class="fa-solid fa-envelope"></i></span>
+                <span class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-envelope"></i></span>
                 ইনবক্স
-                <span v-if="stats.unread" class="text-xs bg-fuchsia-100 text-fuchsia-700 px-3 py-1 rounded-full font-black">{{ bn(stats.unread) }}টি অপঠিত</span>
+                <span v-if="stats.unread" class="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-black">{{ bn(stats.unread) }}টি অপঠিত</span>
             </h1>
             <p class="text-sm text-slate-500 mt-2">ওয়েবসাইটের কন্টাক্ট ফর্ম থেকে আসা বার্তাগুলো এখানে দেখুন।</p>
         </div>
@@ -13,13 +13,13 @@
             <div class="p-4 md:p-5 border-b border-slate-100 flex flex-col md:flex-row gap-3 justify-between">
                 <div class="flex bg-slate-100 rounded-xl p-1 w-fit">
                     <button v-for="t in tabs" :key="t.key" @click="status = t.key"
-                        :class="status === t.key ? 'bg-white shadow text-slate-800' : 'text-slate-500'"
+                        :class="status === t.key ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'"
                         class="px-4 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer">{{ t.label }}</button>
                 </div>
                 <div class="relative w-full md:w-80">
                     <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
                     <input v-model="search" type="text" placeholder="নাম, ইমেইল বা বিষয়..."
-                        class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 transition-all">
+                        class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all">
                 </div>
             </div>
 
@@ -30,12 +30,12 @@
 
             <ul v-else class="divide-y divide-slate-50">
                 <li v-for="m in messages" :key="m.id" class="group flex items-center gap-4 px-5 py-4 hover:bg-slate-50 transition"
-                    :class="m.is_read ? '' : 'bg-fuchsia-50/40'">
+                    :class="m.is_read ? '' : 'bg-primary/5'">
                     <router-link :to="`/admin/messages/${m.id}/show`" class="flex items-center gap-4 flex-1 min-w-0">
                         <span class="relative shrink-0">
                             <span class="w-11 h-11 rounded-full flex items-center justify-center font-black text-white"
-                                :class="m.is_read ? 'bg-slate-300' : 'bg-gradient-to-br from-fuchsia-500 to-pink-500'">{{ m.name.charAt(0) }}</span>
-                            <i v-if="!m.is_read" class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-fuchsia-600 ring-2 ring-white"></i>
+                                :class="m.is_read ? 'bg-slate-300' : 'bg-gradient-to-br from-primary to-secondary'">{{ m.name.charAt(0) }}</span>
+                            <i v-if="!m.is_read" class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-accent ring-2 ring-white"></i>
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="flex items-center gap-2">

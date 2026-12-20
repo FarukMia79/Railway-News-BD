@@ -1,11 +1,13 @@
 <template>
-    <div class="max-w-5xl mx-auto font-sans">
-        <div class="mb-8">
-            <h1 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center"><i class="fa-solid fa-gears"></i></span>
-                জেনারেল সেটিংস
-            </h1>
-            <p class="text-sm text-slate-500 mt-2">ওয়েবসাইটের নাম, লোগো, যোগাযোগের তথ্য এবং সোশ্যাল লিঙ্ক এখান থেকে ম্যানেজ করুন।</p>
+    <div class="w-full font-sans">
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center"><i class="fa-solid fa-gears"></i></span>
+                    জেনারেল সেটিংস
+                </h1>
+                <p class="text-sm text-slate-500 mt-1.5">ওয়েবসাইটের নাম, লোগো, যোগাযোগের তথ্য এবং সোশ্যাল লিঙ্ক এখান থেকে ম্যানেজ করুন।</p>
+            </div>
         </div>
 
         <div v-if="loading" class="space-y-6">
@@ -67,39 +69,42 @@
                 </div>
             </section>
 
-            <!-- contact -->
-            <section class="card">
-                <header class="card-head"><i class="fa-solid fa-address-book text-emerald-500"></i> যোগাযোগের তথ্য</header>
-                <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label class="lbl">অফিস ইমেইল</label>
-                        <input v-model="form.contact_email" type="email" class="inp">
-                        <p v-if="err('contact_email')" class="errtxt">{{ err('contact_email') }}</p>
-                    </div>
-                    <div>
-                        <label class="lbl">ফোন নম্বর</label>
-                        <input v-model="form.contact_phone" type="text" class="inp">
-                    </div>
-                    <div class="md:col-span-2">
-                        <label class="lbl">অফিসের ঠিকানা</label>
-                        <textarea v-model="form.contact_address" rows="2" class="inp"></textarea>
-                    </div>
-                </div>
-            </section>
-
-            <!-- social -->
-            <section class="card">
-                <header class="card-head"><i class="fa-solid fa-share-nodes text-pink-500"></i> সোশ্যাল মিডিয়া প্রোফাইল</header>
-                <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div v-for="s in socials" :key="s.key">
-                        <div class="relative">
-                            <i class="absolute left-4 top-1/2 -translate-y-1/2 text-xl" :class="s.icon"></i>
-                            <input v-model="form[s.key]" type="url" :placeholder="s.label + ' URL (https://...)'" class="inp pl-12">
+            <!-- contact + social side-by-side on desktop -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+                <!-- contact -->
+                <section class="card h-full">
+                    <header class="card-head"><i class="fa-solid fa-address-book text-emerald-500"></i> যোগাযোগের তথ্য</header>
+                    <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="lbl">অফিস ইমেইল</label>
+                            <input v-model="form.contact_email" type="email" class="inp">
+                            <p v-if="err('contact_email')" class="errtxt">{{ err('contact_email') }}</p>
                         </div>
-                        <p v-if="err(s.key)" class="errtxt">{{ err(s.key) }}</p>
+                        <div>
+                            <label class="lbl">ফোন নম্বর</label>
+                            <input v-model="form.contact_phone" type="text" class="inp">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="lbl">অফিসের ঠিকানা</label>
+                            <textarea v-model="form.contact_address" rows="2" class="inp"></textarea>
+                        </div>
                     </div>
-                </div>
-            </section>
+                </section>
+
+                <!-- social -->
+                <section class="card h-full">
+                    <header class="card-head"><i class="fa-solid fa-share-nodes text-pink-500"></i> সোশ্যাল মিডিয়া প্রোফাইল</header>
+                    <div class="p-6 md:p-8 grid grid-cols-1 gap-4">
+                        <div v-for="s in socials" :key="s.key">
+                            <div class="relative">
+                                <i class="absolute left-4 top-1/2 -translate-y-1/2 text-xl" :class="s.icon"></i>
+                                <input v-model="form[s.key]" type="url" :placeholder="s.label + ' URL (https://...)'" class="inp inp-icon">
+                            </div>
+                            <p v-if="err(s.key)" class="errtxt">{{ err(s.key) }}</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
 
             <!-- maintenance -->
             <section class="card" :class="form.maintenance_mode ? 'ring-2 ring-rose-300' : ''">
@@ -118,7 +123,7 @@
                 </div>
             </section>
 
-            <div class="sticky bottom-4 z-10 bg-white/80 backdrop-blur-md p-4 rounded-2xl border border-slate-100 shadow-2xl flex justify-center">
+            <div class="sticky bottom-4 z-10 bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/80 ring-1 ring-slate-900/10 shadow-[0_8px_30px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.7)] flex justify-end">
                 <button type="submit" :disabled="saving" class="btn-primary">
                     <i class="fa-solid" :class="saving ? 'fa-circle-notch animate-spin' : 'fa-cloud-arrow-up'"></i>
                     {{ saving ? 'সেভ হচ্ছে...' : 'সব সেটিংস সেভ করুন' }}
@@ -226,13 +231,14 @@ async function save() {
 .card-head { background: #f8fafc; padding: 1rem 2rem; border-bottom: 1px solid #f1f5f9; font-weight: 800; color: #334155; display: flex; align-items: center; gap: .6rem; }
 .lbl { display: block; font-size: .8rem; font-weight: 700; color: #475569; margin-bottom: .4rem; }
 .inp { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .9rem; padding: .75rem 1rem; outline: none; transition: all .2s; }
-.inp:focus { background: #fff; border-color: #0ea5e9; box-shadow: 0 0 0 4px rgba(14, 165, 233, .1); }
+.inp.inp-icon { padding-left: 3rem; }
+.inp:focus { background: #fff; border-color: var(--theme-primary, #143478); box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-primary, #143478) 12%, transparent); }
 .errtxt { color: #f43f5e; font-size: .75rem; margin-top: .3rem; }
 .upload-box { border: 2px dashed #e2e8f0; border-radius: 1.25rem; padding: 1rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; background: #f8fafc; }
 .upload-title { font-size: .65rem; font-weight: 800; letter-spacing: .15em; color: #94a3b8; text-transform: uppercase; }
-.upload-btn { font-size: .8rem; font-weight: 700; color: #0284c7; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
+.upload-btn { font-size: .8rem; font-weight: 700; color: var(--theme-primary, #143478); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
 .upload-btn:hover { text-decoration: underline; }
-.btn-primary { background: linear-gradient(90deg, #0284c7, #4f46e5); color: #fff; padding: .9rem 3rem; border-radius: 1rem; font-weight: 800; display: inline-flex; align-items: center; gap: .6rem; box-shadow: 0 10px 25px -8px rgba(79, 70, 229, .5); cursor: pointer; transition: transform .15s; }
+.btn-primary { background: linear-gradient(135deg, var(--theme-primary, #143478), var(--theme-secondary, #0d2557)); color: #fff; padding: .9rem 3rem; border-radius: 1rem; font-weight: 800; display: inline-flex; align-items: center; gap: .6rem; box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--theme-primary, #143478) 45%, transparent); cursor: pointer; transition: transform .15s, opacity .15s; }
 .btn-primary:active { transform: scale(.97); }
 .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
 </style>

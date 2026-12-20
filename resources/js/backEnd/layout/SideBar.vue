@@ -1,19 +1,19 @@
 <template>
     <aside :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
-        class="fixed inset-y-0 left-0 z-30 w-72 lg:w-64 bg-slate-900 text-slate-300 transition-transform duration-300 lg:translate-x-0 lg:static flex flex-col shadow-2xl lg:shadow-none border-r border-white/5 font-sans">
+        class="fixed inset-y-0 left-0 z-30 w-72 lg:w-64 bg-gradient-to-b from-secondary to-footer text-white/90 transition-transform duration-300 lg:translate-x-0 lg:static flex flex-col shadow-2xl lg:shadow-none border-r border-white/10 font-sans">
 
         <!-- brand -->
-        <div class="h-16 shrink-0 px-5 flex items-center justify-between border-b border-white/10">
+        <div class="h-16 shrink-0 px-5 flex items-center justify-between border-b border-white/15">
             <router-link to="/admin" class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white shadow-lg shrink-0">
                     <i class="fa-solid fa-newspaper"></i>
                 </div>
                 <div class="min-w-0">
                     <p class="text-white font-black leading-tight truncate">{{ site.settings?.site_name || 'নিউজ পোর্টাল' }}</p>
-                    <p class="text-[10px] uppercase tracking-[2px] text-slate-500">Admin Panel</p>
+                    <p class="text-[10px] uppercase tracking-[2px] text-white/60">Admin Panel</p>
                 </div>
             </router-link>
-            <button @click="$emit('close')" class="lg:hidden text-slate-400 hover:text-white p-2">
+            <button @click="$emit('close')" class="lg:hidden text-white/75 hover:text-white p-2">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
@@ -21,18 +21,18 @@
         <!-- navigation -->
         <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-thin">
             <div v-for="section in visibleSections" :key="section.title">
-                <p v-if="section.title" class="px-3 mb-2 text-[10px] font-black text-slate-500 uppercase tracking-[2px]">
+                <p v-if="section.title" class="px-3 mb-2 text-[10px] font-black text-white/55 uppercase tracking-[2px]">
                     {{ section.title }}
                 </p>
                 <div class="space-y-0.5">
                     <router-link v-for="item in section.items" :key="item.to" :to="item.to"
                         :class="isActive(item)
-                            ? 'bg-white/10 text-white shadow-inner'
-                            : 'text-slate-400 hover:text-white hover:bg-white/5'"
+                            ? 'bg-white/15 text-white shadow-sm'
+                            : 'text-white/80 hover:text-white hover:bg-white/10'"
                         class="group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all">
-                        <span v-if="isActive(item)" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-sky-400"></span>
+                        <span v-if="isActive(item)" class="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-accent"></span>
                         <span class="w-8 h-8 rounded-lg flex items-center justify-center text-[13px] transition"
-                            :class="isActive(item) ? item.bg + ' text-white' : 'bg-white/5 ' + item.color">
+                            :class="isActive(item) ? item.bg + ' text-white' : 'bg-white/10 ' + item.color">
                             <i :class="item.icon"></i>
                         </span>
                         <span class="flex-1 truncate">{{ item.label }}</span>
@@ -46,16 +46,16 @@
         </nav>
 
         <!-- user + logout -->
-        <div class="shrink-0 p-3 border-t border-white/10 bg-black/20">
-            <router-link to="/admin/profile" class="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition">
-                <img :src="avatar(admin.user)" class="w-10 h-10 rounded-full object-cover ring-2 ring-sky-500/50" alt="">
+        <div class="shrink-0 p-3 border-t border-white/15 bg-black/15">
+            <router-link to="/admin/profile" class="flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 transition">
+                <img :src="avatar(admin.user)" class="w-10 h-10 rounded-full object-cover ring-2 ring-white/30" alt="">
                 <div class="min-w-0 flex-1">
                     <p class="text-sm font-bold text-white truncate">{{ admin.user?.name }}</p>
-                    <p class="text-[11px] text-slate-500">{{ ROLE_LABEL[admin.user?.role] }}</p>
+                    <p class="text-[11px] text-white/65">{{ ROLE_LABEL[admin.user?.role] }}</p>
                 </div>
             </router-link>
             <button @click="logout"
-                class="mt-2 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-rose-400 hover:bg-rose-500/10 text-sm font-bold transition cursor-pointer">
+                class="mt-2 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-rose-200 hover:bg-rose-500/20 hover:text-white text-sm font-bold transition cursor-pointer">
                 <i class="fa-solid fa-right-from-bracket"></i> লগআউট
             </button>
         </div>

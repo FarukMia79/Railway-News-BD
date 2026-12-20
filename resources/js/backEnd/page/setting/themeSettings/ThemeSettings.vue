@@ -1,5 +1,5 @@
 <template>
-    <div class="max-w-6xl mx-auto font-sans">
+    <div class="w-full font-sans">
         <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
@@ -288,7 +288,7 @@ async function resetDefault() {
 <style scoped>
 .card { background: #fff; border-radius: 1.5rem; border: 1px solid #f1f5f9; box-shadow: 0 10px 30px -12px rgba(15, 23, 42, .08); overflow: hidden; }
 .card-head { background: #f8fafc; padding: 1rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 800; color: #334155; display: flex; align-items: center; gap: .6rem; }
-.btn-primary { background: linear-gradient(90deg, #0284c7, #4f46e5); color: #fff; padding: .8rem 2.5rem; border-radius: .9rem; font-weight: 800; display: inline-flex; align-items: center; gap: .6rem; box-shadow: 0 10px 25px -8px rgba(79, 70, 229, .5); cursor: pointer; transition: transform .15s; }
+.btn-primary { background: linear-gradient(135deg, var(--theme-primary, #143478), var(--theme-secondary, #0d2557)); color: #fff; padding: .8rem 2.5rem; border-radius: .9rem; font-weight: 800; display: inline-flex; align-items: center; gap: .6rem; box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--theme-primary, #143478) 45%, transparent); cursor: pointer; transition: transform .15s; }
 .btn-primary:active { transform: scale(.97); }
 .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
 .ml-15 { margin-left: 3.75rem; }
