@@ -178,16 +178,32 @@
 
                         <div v-if="data.videos.length" class="mb-7">
                             <SectionTitle title="ভিডিও গ্যালারি" />
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
-                                <div v-for="v in data.videos" :key="v.id" class="bg-white shadow-md overflow-hidden">
-                                    <div class="aspect-video w-full bg-black">
-                                        <iframe class="w-full h-full" :src="`https://www.youtube.com/embed/${v.video_id}`" :title="v.title"
-                                            frameborder="0" loading="lazy"
-                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                            allowfullscreen></iframe>
-                                    </div>
-                                    <p class="p-2 font-medium line-clamp-2">{{ v.title }}</p>
-                                </div>
+                            <div class="relative group/vid">
+                                <swiper :modules="modules"
+                                    :breakpoints="{ 0: { slidesPerView: 1, spaceBetween: 16 }, 768: { slidesPerView: 2, spaceBetween: 20 }, 1024: { slidesPerView: 3, spaceBetween: 20 } }"
+                                    :loop="data.videos.length > 3" :speed="700"
+                                    :autoplay="{ delay: 3500, disableOnInteraction: true, pauseOnMouseEnter: true }"
+                                    :navigation="{ nextEl: '.video-next', prevEl: '.video-prev' }">
+                                    <swiper-slide v-for="v in data.videos" :key="v.id">
+                                        <div class="bg-white shadow-md overflow-hidden h-full">
+                                            <div class="aspect-video w-full bg-black">
+                                                <iframe class="w-full h-full" :src="`https://www.youtube.com/embed/${v.video_id}`" :title="v.title"
+                                                    frameborder="0" loading="lazy"
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                    allowfullscreen></iframe>
+                                            </div>
+                                            <p class="p-2 font-medium line-clamp-2">{{ v.title }}</p>
+                                        </div>
+                                    </swiper-slide>
+                                </swiper>
+                                <button v-if="data.videos.length > 1" type="button"
+                                    class="video-prev absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-accent text-white flex items-center justify-center shadow transition cursor-pointer">
+                                    <i class="fa-solid fa-angle-left text-lg"></i>
+                                </button>
+                                <button v-if="data.videos.length > 1" type="button"
+                                    class="video-next absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-accent text-white flex items-center justify-center shadow transition cursor-pointer">
+                                    <i class="fa-solid fa-angle-right text-lg"></i>
+                                </button>
                             </div>
                         </div>
                     </template>
@@ -197,12 +213,29 @@
                 <template v-if="!pairs.length">
                     <div v-if="data.videos.length" class="mb-7">
                         <SectionTitle title="ভিডিও গ্যালারি" />
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
-                            <div v-for="v in data.videos" :key="v.id" class="bg-white shadow-md overflow-hidden">
-                                <div class="aspect-video w-full bg-black">
-                                    <iframe class="w-full h-full" :src="`https://www.youtube.com/embed/${v.video_id}`" :title="v.title" frameborder="0" loading="lazy" allowfullscreen></iframe>
-                                </div>
-                            </div>
+                        <div class="relative group/vid">
+                            <swiper :modules="modules"
+                                :breakpoints="{ 0: { slidesPerView: 1, spaceBetween: 16 }, 768: { slidesPerView: 2, spaceBetween: 20 }, 1024: { slidesPerView: 3, spaceBetween: 20 } }"
+                                :loop="data.videos.length > 3" :speed="700"
+                                :autoplay="{ delay: 3500, disableOnInteraction: true, pauseOnMouseEnter: true }"
+                                :navigation="{ nextEl: '.video-fallback-next', prevEl: '.video-fallback-prev' }">
+                                <swiper-slide v-for="v in data.videos" :key="v.id">
+                                    <div class="bg-white shadow-md overflow-hidden h-full">
+                                        <div class="aspect-video w-full bg-black">
+                                            <iframe class="w-full h-full" :src="`https://www.youtube.com/embed/${v.video_id}`" :title="v.title" frameborder="0" loading="lazy" allowfullscreen></iframe>
+                                        </div>
+                                        <p class="p-2 font-medium line-clamp-2">{{ v.title }}</p>
+                                    </div>
+                                </swiper-slide>
+                            </swiper>
+                            <button v-if="data.videos.length > 1" type="button"
+                                class="video-fallback-prev absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-accent text-white flex items-center justify-center shadow transition cursor-pointer">
+                                <i class="fa-solid fa-angle-left text-lg"></i>
+                            </button>
+                            <button v-if="data.videos.length > 1" type="button"
+                                class="video-fallback-next absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-accent text-white flex items-center justify-center shadow transition cursor-pointer">
+                                <i class="fa-solid fa-angle-right text-lg"></i>
+                            </button>
                         </div>
                     </div>
                 </template>

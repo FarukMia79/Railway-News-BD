@@ -77,6 +77,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // news list and news create (reporters can write news)
         Route::get('news', [NewsController::class, 'index']);
+        Route::get('news/{news}', [NewsController::class, 'show']);
         Route::post('news/store', [NewsController::class, 'store']);
 
         // logout for all

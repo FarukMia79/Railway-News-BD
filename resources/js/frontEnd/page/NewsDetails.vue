@@ -242,6 +242,9 @@ async function copyLink() {
 .news-body :deep(ol) { list-style: decimal; margin: 0 0 1rem 1.5rem; }
 .news-body :deep(a) { color: var(--theme-highlight); text-decoration: underline; }
 .news-body :deep(img) { max-width: 100%; height: auto; margin: 1rem 0; }
+.news-body :deep(figure) { margin: 1rem 0 1.25rem; }
+.news-body :deep(figure img) { margin: 0; }
+.news-body :deep(figcaption) { font-size: 0.875rem; color: #475569; padding: 0.5rem 0 0.6rem; border-bottom: 1px solid #e2e8f0; line-height: 1.5; }
 .news-body :deep(blockquote) { border-left: 4px solid var(--theme-accent); padding-left: 1rem; color: #555; margin: 1rem 0; font-style: italic; }
 .news-body :deep(table) { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
 .news-body :deep(td), .news-body :deep(th) { border: 1px solid #bec9d2; padding: .4rem .6rem; }

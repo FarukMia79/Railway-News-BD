@@ -51,20 +51,8 @@
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                         <label class="text-sm font-bold text-gray-700 mb-4 block">বিস্তারিত সংবাদ <span
                                 class="text-red-500">*</span></label>
-                        <!-- mock text editor toolbar -->
-                        <div class="border border-gray-200 rounded-xl overflow-hidden">
-                            <div class="bg-gray-50 border-b border-gray-200 p-2 flex flex-wrap gap-2">
-                                <button
-                                    v-for="icon in ['bold', 'italic', 'underline', 'link', 'image', 'list-ul', 'list-ol']"
-                                    :key="icon"
-                                    class="w-8 h-8 flex items-center justify-center hover:bg-white hover:shadow-sm rounded border border-transparent hover:border-gray-200 text-gray-600 transition">
-                                    <i :class="`fa-solid fa-${icon}`"></i>
-                                </button>
-                            </div>
-                            <textarea v-model="form.content" rows="15" placeholder="এখান থেকে খবর লেখা শুরু করুন..."
-                                class="w-full p-4 outline-none resize-none text-lg leading-relaxed"></textarea>
-                            <small v-if="errors.content" class="text-red-500">{{ errors.content[0] }}</small>
-                        </div>
+                        <RichTextEditor v-model="form.content" />
+                        <small v-if="errors.content" class="text-red-500 mt-1 block">{{ errors.content[0] }}</small>
                     </div>
 
                     <!-- seo section -->
@@ -125,11 +113,7 @@
                             </div>
 
                             <!-- tags -->
-                            <div class="flex flex-col gap-2">
-                                <label class="text-xs font-bold text-gray-500">ট্যাগ (কমা দিয়ে লিখুন)</label>
-                                <input v-model="form.tags" type="text" placeholder="উদা: ক্রিকেট, বিসিবি"
-                                    class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none">
-                            </div>
+                            <TagSelector v-model="form.tags" />
                         </div>
                     </div>
 
@@ -205,7 +189,10 @@
 
 <script>
 import Notification from '../../../helpers/Notification';
+import RichTextEditor from '../../components/RichTextEditor.vue';
+import TagSelector from '../../components/TagSelector.vue';
 export default {
+    components: { RichTextEditor, TagSelector },
     data() {
         return {
             form: {

@@ -22,6 +22,10 @@ class TagController extends Controller
             $query->where('name', 'like', '%' . $request->search . '%');
         }
 
+        if ($request->boolean('all')) {
+            return TagResource::collection($query->get());
+        }
+
         $tags = $query->paginate(10);
 
         return TagResource::collection($tags);

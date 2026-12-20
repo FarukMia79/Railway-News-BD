@@ -97,7 +97,7 @@ class NewsController extends Controller
      */
     public function show(string $id)
     {
-        $news = News::findOrFail($id);
+        $news = News::with(['category', 'subCategory', 'division', 'tags', 'user'])->findOrFail($id);
         return new NewsResource($news);
     }
 
