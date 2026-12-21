@@ -92,7 +92,7 @@ class SiteController extends Controller
             'caption'   => $p->caption,
         ]);
 
-        $videos = Video::where('status', 'published')->latest()->limit(6)->get(['id', 'title', 'video_id']);
+        $videos = Video::where('status', 'published')->latest()->limit(6)->get(['id', 'title', 'video_id', 'video_url']);
 
         return response()->json([
             'slider'   => $slider->map(fn ($n) => $this->card($n))->values(),

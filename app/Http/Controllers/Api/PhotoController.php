@@ -19,7 +19,7 @@ class PhotoController extends Controller
     {
         $query = Photo::latest();
 
-        if ($request->has('search')) {
+        if ($request->filled('search')) {
             $query->where('caption', 'like', '%' . $request->search . '%');
         }
 

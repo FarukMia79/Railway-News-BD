@@ -187,7 +187,7 @@
                                     <swiper-slide v-for="v in data.videos" :key="v.id">
                                         <div class="bg-white shadow-md overflow-hidden h-full">
                                             <div class="aspect-video w-full bg-black">
-                                                <iframe class="w-full h-full" :src="`https://www.youtube.com/embed/${v.video_id}`" :title="v.title"
+                                                <iframe class="w-full h-full" :src="videoEmbedSrc(v)" :title="v.title"
                                                     frameborder="0" loading="lazy"
                                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                                     allowfullscreen></iframe>
@@ -222,7 +222,7 @@
                                 <swiper-slide v-for="v in data.videos" :key="v.id">
                                     <div class="bg-white shadow-md overflow-hidden h-full">
                                         <div class="aspect-video w-full bg-black">
-                                            <iframe class="w-full h-full" :src="`https://www.youtube.com/embed/${v.video_id}`" :title="v.title" frameborder="0" loading="lazy" allowfullscreen></iframe>
+                                            <iframe class="w-full h-full" :src="videoEmbedSrc(v)" :title="v.title" frameborder="0" loading="lazy" allowfullscreen></iframe>
                                         </div>
                                         <p class="p-2 font-medium line-clamp-2">{{ v.title }}</p>
                                     </div>
@@ -268,6 +268,9 @@
                 <AdBanner :ads="data.ads.sidebar" wrap="w-full mb-7 flex flex-col gap-4" />
             </div>
         </div>
+
+        <!-- news stories rail -->
+        <NewsStories :stories="stories" />
     </template>
 </template>
 
@@ -276,11 +279,13 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { Autoplay, Pagination, Navigation } from 'swiper/modules';
 import NewsImage from './components/NewsImage.vue';
+import NewsStories from './components/NewsStories.vue';
 import SectionTitle from './components/SectionTitle.vue';
 import CategoryBlock from './components/CategoryBlock.vue';
 import AdBanner from './components/AdBanner.vue';
 import { site } from '../Helpers/Site';
 import { newsLink, categoryLink } from '../Helpers/Links';
+import { videoEmbedSrc } from '../Helpers/Video';
 import { bn, formatDate } from '../Helpers/Format';
 
 const modules = [Autoplay, Pagination, Navigation];
@@ -310,6 +315,15 @@ async function load() {
     }
 }
 onMounted(load);
+
+// ---- stories: combine latest & slider news (preferring ones with images) ----
+const stories = computed(() => {
+    const seen = new Set();
+    const pool = [...(data.value.latest || []), ...(data.value.slider || []), ...(data.value.popular || [])]
+        .filter((n) => n && !seen.has(n.id) && seen.add(n.id));
+    const withImages = pool.filter((n) => n.image);
+    return (withImages.length >= 4 ? withImages : pool).slice(0, 10);
+});
 
 // ---- layout: first two categories get special blocks, the rest are paired / go to the sidebar ----
 const first = computed(() => data.value.sections[0] || null);

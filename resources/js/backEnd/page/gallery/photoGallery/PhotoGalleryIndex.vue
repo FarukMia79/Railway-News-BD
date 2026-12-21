@@ -1,5 +1,5 @@
 <template>
-    <div class="p-2 md:p-6 font-sans max-w-[1600px] mx-auto">
+    <div class="p-2 md:p-4 font-sans w-full">
         <!-- page header and breadcrumb -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div>
@@ -13,17 +13,26 @@
                 </nav>
             </div>
             <!-- upload button -->
-            <router-link to="/admin/photo-gallery/upload" class="bg-[#003557] hover:bg-[#004a7c] text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-blue-900/20 transition-all flex items-center gap-2 transform active:scale-95">
+            <router-link to="/admin/photo-gallery/upload" class="bg-primary hover:bg-secondary text-white px-6 py-2.5 rounded-xl font-bold shadow-lg transition-all flex items-center gap-2 transform active:scale-95">
                 <i class="fa-solid fa-cloud-arrow-up"></i> নতুন ছবি আপলোড
             </router-link>
         </div>
 
         <!-- image upload area -->
-        <div class="mb-10 bg-white p-8 rounded-3xl border-2 border-dashed border-gray-200 text-center hover:border-blue-400 transition cursor-pointer group">
-            <i class="fa-solid fa-file-image text-5xl text-gray-300 group-hover:text-blue-500 transition-all mb-4"></i>
-            <h3 class="text-lg font-bold text-gray-700">এখানে ছবি ড্র্যাগ করে ছাড়ুন অথবা ক্লিক করুন</h3>
-            <p class="text-sm text-gray-400 mt-1 italic">সর্বোচ্চ ফাইল সাইজ: ২ এমবি (JPG, PNG, WebP)</p>
-        </div>
+        <label
+            @dragover.prevent="dragging = true"
+            @dragleave.prevent="dragging = false"
+            @drop.prevent="onDrop"
+            :class="dragging ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary'"
+            class="block mb-10 bg-white p-8 rounded-3xl border-2 border-dashed text-center transition cursor-pointer group">
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" @change="onPickFiles">
+            <i v-if="quickUploading" class="fa-solid fa-spinner animate-spin text-4xl text-primary mb-3"></i>
+            <i v-else class="fa-solid fa-file-image text-5xl text-gray-300 group-hover:text-primary transition-all mb-4"></i>
+            <h3 class="text-lg font-bold text-gray-700">
+                {{ quickUploading ? 'ছবি আপলোড হচ্ছে...' : 'এখানে ছবি ড্র্যাগ করে ছাড়ুন অথবা ক্লিক করুন' }}
+            </h3>
+            <p class="text-sm text-gray-400 mt-1 italic">JPG, PNG, WebP • ২ এমবির বড় ছবি দিলে অটোমেটিক সাইজ কমিয়ে আপলোড হবে</p>
+        </label>
 
         <!-- search and filter -->
         <div class="flex justify-between items-center mb-6 gap-4">
@@ -59,9 +68,9 @@
 
                 <!-- info section -->
                 <div class="p-3">
-                    <p class="text-xs font-bold text-gray-800 line-clamp-1 mb-1">{{ photo.caption }}</p>
+                    <p class="text-xs font-bold text-gray-800 line-clamp-1 mb-1">{{ photo.caption || 'ক্যাপশন নেই' }}</p>
                     <div class="flex justify-between items-center text-[10px] text-gray-400 font-medium">
-                        <span>{{ new Date(photo.date).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' }) }}</span>
+                        <span>{{ photo.date ? new Date(photo.date).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' }) : photo.created_at }}</span>
                         <span class="px-2 py-0.5 bg-gray-100 rounded text-gray-500 uppercase tracking-tighter italic">{{ photo.size }} MB</span>
                     </div>
                 </div>
@@ -81,12 +90,18 @@
 </template>
 
 <script>
+import AppStorage from '../../../../helpers/AppStorage';
+import Notification from '../../../../Helpers/Notification';
+import { compressImage } from '../../../../Helpers/ImageCompress';
+
 export default {
     data() {
         return {
             photos: [],
             meta: {},
-            search: ''
+            search: '',
+            dragging: false,
+            quickUploading: false
         }
     },
     watch: {
@@ -98,6 +113,53 @@ export default {
         this.getPhotos();
     },
     methods: {
+        onPickFiles(e) {
+            const files = Array.from(e.target.files || []);
+            e.target.value = '';
+            this.uploadQuickFiles(files);
+        },
+        onDrop(e) {
+            this.dragging = false;
+            const files = Array.from(e.dataTransfer?.files || []);
+            this.uploadQuickFiles(files);
+        },
+        async uploadQuickFiles(files) {
+            if (!files.length) return;
+            const userId = AppStorage.getUser()?.id || '';
+            this.quickUploading = true;
+            let successCount = 0;
+
+            for (const rawFile of files) {
+                let file = rawFile;
+                try {
+                    file = await compressImage(rawFile);
+                } catch {
+                    // keep original if browser decode fails
+                }
+                if (file.size > 2 * 1024 * 1024) {
+                    Notification.error(`${file.name} ২ এমবির বেশি হওয়ায় আপলোড হয়নি`);
+                    continue;
+                }
+                const fd = new FormData();
+                fd.append('user_id', userId);
+                fd.append('image', file);
+                fd.append('size', (file.size / (1024 * 1024)).toFixed(2));
+                fd.append('status', 'active');
+
+                try {
+                    await axios.post('/api/gallery/photo', fd);
+                    successCount++;
+                } catch (err) {
+                    Notification.error(err.response?.data?.message || `${file.name} আপলোড করা যায়নি`);
+                }
+            }
+
+            this.quickUploading = false;
+            if (successCount > 0) {
+                Notification.success(`${successCount}টি ছবি সফলভাবে আপলোড হয়েছে`);
+                this.getPhotos();
+            }
+        },
         getPhotos(page = 1) {
             axios.get('/api/gallery/photo', {
                 params: {

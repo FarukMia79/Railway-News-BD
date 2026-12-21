@@ -48,9 +48,13 @@
                     class="group bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full">
 
                     <div>
-                        <!-- youtube thumbnail -->
-                        <div class="relative aspect-video overflow-hidden bg-black">
-                            <img :src="`https://img.youtube.com/vi/${video.video_id}/mqdefault.jpg`"
+                        <!-- video thumbnail -->
+                        <div class="relative aspect-video overflow-hidden bg-slate-900">
+                            <div v-if="isFb(video)" class="w-full h-full bg-gradient-to-br from-[#1877F2] to-[#0d47a1] flex flex-col items-center justify-center text-white gap-2">
+                                <i class="fa-brands fa-facebook text-4xl"></i>
+                                <span class="text-xs font-bold tracking-wide uppercase opacity-90">Facebook Video</span>
+                            </div>
+                            <img v-else :src="`https://img.youtube.com/vi/${video.video_id}/mqdefault.jpg`"
                                 class="w-full h-full object-cover">
                         </div>
 
@@ -110,6 +114,7 @@
 </template>
 
 <script>
+import { isFacebookVideo } from '../../../../Helpers/Video';
 export default {
     data() {
         return {
@@ -138,6 +143,7 @@ export default {
         this.fetchCategories();
     },
     methods: {
+        isFb: isFacebookVideo,
         fetchVideos(page = 1) {
             axios.get('/api/gallery/video', {
                 params: {

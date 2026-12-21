@@ -24,7 +24,7 @@ class StorePhotoRequest extends FormRequest
     {
         return [
             'user_id' => 'required|exists:users,id',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'caption' => 'nullable|string|max:255',
             'album' => 'nullable|string|max:255',
             'date' => 'nullable|date',

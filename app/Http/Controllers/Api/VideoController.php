@@ -9,6 +9,7 @@ use App\Models\Video;
 use App\Http\Resources\VideoResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use App\Models\Tag;
 
 class VideoController extends Controller
@@ -51,6 +52,7 @@ class VideoController extends Controller
     public function store(StoreVideoRequest $request)
     {
         $data = $request->validated();
+        $data['video_url'] = $this->resolveVideoUrl($data['video_url']);
 
         $data['user_id'] = auth()->id() ?? 1;
 
@@ -115,6 +117,7 @@ class VideoController extends Controller
     {
         $video = Video::findOrFail($id);
         $data = $request->validated();
+        $data['video_url'] = $this->resolveVideoUrl($data['video_url']);
         
         DB::beginTransaction();
         try {
@@ -166,5 +169,40 @@ class VideoController extends Controller
         return response()->json([
             'message' => 'Video not found'
         ], 404);
+    }
+
+    /**
+     * Resolve Facebook short share/fb.watch links to their canonical video/reel URL
+     * so Facebook's embedded video player can load them without "Video Unavailable".
+     */
+    private function resolveVideoUrl(string $url): string
+    {
+        if (!preg_match('#^https?://(?:www\.|m\.)?(?:facebook\.com/share/|fb\.watch/)#i', $url)) {
+            return $url;
+        }
+
+        try {
+            $res = Http::withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                ->withoutRedirecting()
+                ->timeout(6)
+                ->get($url);
+
+            $location = $res->header('Location');
+            if ($location && str_contains($location, 'facebook.com')) {
+                $parts = parse_url($location);
+                $base = ($parts['scheme'] ?? 'https') . '://' . ($parts['host'] ?? 'www.facebook.com') . ($parts['path'] ?? '');
+                if (!empty($parts['query'])) {
+                    parse_str($parts['query'], $q);
+                    if (!empty($q['v'])) {
+                        $base .= '?v=' . $q['v'];
+                    }
+                }
+                return $base;
+            }
+        } catch (\Throwable $e) {
+            // Keep original URL if network resolution fails
+        }
+
+        return $url;
     }
 }

@@ -65,7 +65,7 @@
             <!-- charts -->
             <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
                 <!-- news per day -->
-                <div class="xl:col-span-2 bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                <div class="xl:col-span-2 bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex flex-col">
                     <div class="flex items-center justify-between mb-6">
                         <div>
                             <h3 class="font-black text-slate-800 flex items-center gap-2">
@@ -79,7 +79,7 @@
                         </div>
                     </div>
 
-                    <div class="relative h-56 flex items-end gap-1 sm:gap-1.5 border-b border-slate-100 pl-6">
+                    <div class="relative flex-1 min-h-60 flex items-end gap-1 sm:gap-1.5 border-b border-slate-100 pl-6">
                         <!-- grid lines -->
                         <div class="absolute inset-0 left-6 flex flex-col justify-between pointer-events-none">
                             <div v-for="t in 4" :key="t" class="border-t border-dashed border-slate-100 relative">
@@ -101,6 +101,21 @@
                     <div class="flex gap-1 sm:gap-1.5 pl-6 mt-2">
                         <div v-for="(c, i) in data.chart" :key="'l' + c.date" class="flex-1 text-center text-[10px] text-slate-400 truncate">
                             {{ i % labelStep === 0 ? formatDateShort(c.date) : '' }}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-100">
+                        <div class="bg-sky-50/70 rounded-2xl px-4 py-3">
+                            <p class="text-[11px] font-bold text-slate-500">এই সময়ে প্রকাশিত</p>
+                            <p class="text-lg font-black text-sky-600 mt-0.5">{{ bn(chartPublished) }}টি</p>
+                        </div>
+                        <div class="bg-amber-50/70 rounded-2xl px-4 py-3">
+                            <p class="text-[11px] font-bold text-slate-500">এই সময়ে ড্রাফট</p>
+                            <p class="text-lg font-black text-amber-600 mt-0.5">{{ bn(chartDraft) }}টি</p>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl px-4 py-3">
+                            <p class="text-[11px] font-bold text-slate-500">একদিনে সর্বোচ্চ</p>
+                            <p class="text-lg font-black text-slate-800 mt-0.5">{{ bn(chartPeak) }}টি</p>
                         </div>
                     </div>
                 </div>
@@ -349,6 +364,9 @@ const loading = ref(false);
 const error = ref('');
 
 const isReporter = computed(() => !can('admin', 'editor'));
+const chartPublished = computed(() => (data.value?.chart || []).reduce((s, c) => s + (c.published || 0), 0));
+const chartDraft = computed(() => (data.value?.chart || []).reduce((s, c) => s + (c.draft || 0), 0));
+const chartPeak = computed(() => Math.max(0, ...(data.value?.chart || []).map((c) => (c.published || 0) + (c.draft || 0))));
 
 async function load(force = false) {
     loading.value = true;

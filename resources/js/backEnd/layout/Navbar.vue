@@ -20,10 +20,10 @@
             <!-- notifications -->
             <div class="relative" ref="bellBox">
                 <button @click="toggle('bell')"
-                    class="relative w-10 h-10 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                    class="relative w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100/70 hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 transition cursor-pointer">
                     <i class="fa-regular fa-bell text-lg"></i>
                     <span v-if="totalNotifications"
-                        class="absolute top-1.5 right-1.5 min-w-4.5 h-4.5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white">
+                        class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white">
                         {{ bn(totalNotifications > 99 ? '99+' : totalNotifications) }}
                     </span>
                 </button>

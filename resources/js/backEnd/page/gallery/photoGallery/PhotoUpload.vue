@@ -1,5 +1,5 @@
 <template>
-    <div class="max-w-4xl mx-auto p-2 md:p-6 font-sans">
+    <div class="w-full p-2 md:p-4 font-sans">
         <!-- page title and breadcrumb -->
         <div class="flex justify-between items-center mb-8 bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
             <div>
@@ -44,7 +44,7 @@
                             </div>
                             <div>
                                 <h3 class="text-lg font-bold text-gray-700">এখানে ছবি ড্র্যাগ করুন অথবা ক্লিক করুন</h3>
-                                <p class="text-sm text-gray-400 italic">সুপারিশকৃত সাইজ: ৬০০ x ৩৩৭ (সর্বোচ্চ ২ এমবি)</p>
+                                <p class="text-sm text-gray-400 italic">সুপারিশকৃত সাইজ: ৬০০ x ৩৩৭ (২ এমবির বেশি হলে অটোমেটিক সাইজ কমে যাবে)</p>
                             </div>
                         </div>
                     </div>
@@ -96,11 +96,12 @@
                         <small v-if="errors.status" class="text-red-500 italic">{{ errors.status[0] }}</small>
                     </div>
                     <div class="flex gap-3">
-                        <button type="button"
-                            class="px-8 py-3.5 text-gray-500 hover:text-gray-800 font-bold transition">বাতিল</button>
-                        <button type="submit"
-                            class="bg-[#003557] hover:bg-[#004a7c] text-white px-12 py-3.5 rounded-2xl font-bold shadow-lg shadow-blue-900/20 transition-all transform active:scale-95 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-upload"></i> ছবি আপলোড সম্পন্ন করুন
+                        <button type="button" @click="$router.push('/admin/photo-gallery')"
+                            class="px-8 py-3.5 text-gray-500 hover:text-gray-800 font-bold transition cursor-pointer">বাতিল</button>
+                        <button type="submit" :disabled="uploading"
+                            class="bg-primary hover:bg-secondary text-white px-12 py-3.5 rounded-2xl font-bold shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                            <i class="fa-solid" :class="uploading ? 'fa-spinner animate-spin' : 'fa-upload'"></i>
+                            {{ uploading ? 'আপলোড হচ্ছে...' : 'ছবি আপলোড সম্পন্ন করুন' }}
                         </button>
                     </div>
                 </div>
@@ -129,6 +130,7 @@
 <script>
 import Notification from '../../../../Helpers/Notification';
 import AppStorage from '../../../../helpers/AppStorage';
+import { compressImage } from '../../../../Helpers/ImageCompress';
 
 export default {
     data() {
@@ -140,12 +142,13 @@ export default {
                 album: '',
                 date: '',
                 size: '',
-                status: '',
+                status: 'active',
             },
             categories: [],
             imagePreview: null,
             errors: {},
-            uploadProgress: 0
+            uploadProgress: 0,
+            uploading: false
 
         }
     },
@@ -163,16 +166,23 @@ export default {
                     console.log(error);
                 });
         },
-        handleImageUpload(event) {
-            const file = event.target.files[0];
-            if (file?.size > 2 * 1024 * 1024) {
-                Notification.error('File size must be less than 2MB');
+        async handleImageUpload(event) {
+            const rawFile = event.target.files[0];
+            if (!rawFile) return;
+            if (!['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/svg', 'image/webp'].includes(rawFile.type)) {
+                Notification.error('Image must be jpeg, jpg, png, webp, gif or svg');
                 event.target.value = '';
                 this.imagePreview = null;
                 return;
             }
-            if (file.type !== 'image/jpeg' && file.type !== 'image/jpg' && file.type !== 'image/png' && file.type !== 'image/gif' && file.type !== 'image/svg') {
-                Notification.error('Image must be jpeg, jpg, png, gif or svg');
+            let file = rawFile;
+            try {
+                file = await compressImage(rawFile);
+            } catch {
+                // keep original if decode fails
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                Notification.error('File size must be less than 2MB');
                 event.target.value = '';
                 this.imagePreview = null;
                 return;
@@ -182,6 +192,12 @@ export default {
             this.imagePreview = URL.createObjectURL(file);
         },
         submitForm() {
+            if (!this.form.image) {
+                Notification.error('অনুগ্রহ করে একটি ছবি নির্বাচন করুন');
+                return;
+            }
+            this.errors = {};
+            this.uploading = true;
             let formData = new FormData();
             
             formData.append('user_id', this.form.user_id);
@@ -190,7 +206,7 @@ export default {
             formData.append('album', this.form.album || '');
             formData.append('date', this.form.date || '');
             formData.append('size', this.form.size || '');
-            formData.append('status', this.form.status);
+            formData.append('status', this.form.status || 'active');
 
             this.uploadProgress = 0;
 
@@ -201,17 +217,21 @@ export default {
             })
                 .then(response => {
                     this.uploadProgress = 100;
-                    
-                    setTimeout(() => {
-                        this.uploadProgress = 0;
-                        Notification.success('Photo uploaded successfully');
-                        this.$router.push('/admin/photo-gallery');
-                    }, 1000);
-
+                    Notification.success('ছবি সফলভাবে আপলোড হয়েছে');
+                    this.$router.push('/admin/photo-gallery');
                 })
                 .catch(error => {
                     this.uploadProgress = 0;
-                    console.log(error);
+                    if (error.response?.status === 422) {
+                        this.errors = error.response.data.errors || {};
+                        const firstErr = Object.values(this.errors)[0]?.[0];
+                        Notification.error(firstErr || 'ফর্মে ভুল আছে, অনুগ্রহ করে ঠিক করুন');
+                    } else {
+                        Notification.error(error.response?.data?.message || 'ছবি আপলোড করা যায়নি');
+                    }
+                })
+                .finally(() => {
+                    this.uploading = false;
                 });
         }
     }

@@ -32,16 +32,17 @@
                             <small v-if="errors.title" class="text-red-500">{{ errors.title[0] }}</small>
                         </div>
 
-                        <!-- youtube link -->
+                        <!-- video link (YouTube / Facebook) -->
                         <div class="flex flex-col gap-2">
                             <label class="text-sm font-bold text-gray-700 flex items-center gap-2">
-                                <i class="fa-brands fa-youtube text-red-600 text-lg"></i> ইউটিউব ভিডিও লিঙ্ক (YouTube
-                                URL)
+                                <i class="fa-brands fa-youtube text-red-600 text-lg"></i>
+                                <i class="fa-brands fa-facebook text-blue-600 text-lg"></i>
+                                ইউটিউব বা ফেসবুক ভিডিও লিঙ্ক (YouTube / Facebook URL)
                                 <span class="text-red-500">*</span>
                             </label>
                             <input v-model="form.video_url" type="text"
-                                placeholder="উদা: https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-                                class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-red-500/10 focus:border-red-500 transition-all font-mono text-sm">
+                                placeholder="উদা: https://www.youtube.com/watch?v=... অথবা https://www.facebook.com/.../videos/..."
+                                class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-mono text-sm">
                             <small v-if="errors.video_url" class="text-red-500">{{ errors.video_url[0] }}</small>
                         </div>
                     </div>
@@ -53,9 +54,9 @@
                         <div
                             class="aspect-video w-full bg-slate-950 rounded-2xl flex items-center justify-center border-2 border-dashed border-gray-200 text-center overflow-hidden group">
 
-                            <iframe v-if="youtubeId" class="w-full h-full"
-                                :src="`https://www.youtube.com/embed/${youtubeId}`" frameborder="0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            <iframe v-if="previewEmbedUrl" class="w-full h-full"
+                                :src="previewEmbedUrl" frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                 allowfullscreen>
                             </iframe>
 
@@ -64,8 +65,7 @@
                                     class="bg-red-500/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto group-hover:scale-110 transition duration-300">
                                     <i class="fa-solid fa-play text-2xl text-red-600"></i>
                                 </div>
-                                <p class="text-sm text-gray-400 font-medium">ইউটিউব লিঙ্ক দেওয়ার পর এখানে ভিডিওর প্রিভিউ
-                                    দেখা যাবে</p>
+                                <p class="text-sm text-gray-400 font-medium">ইউটিউব বা ফেসবুক ভিডিও লিঙ্ক দেওয়ার পর এখানে প্রিভিউ দেখা যাবে</p>
                             </div>
 
                         </div>
@@ -130,6 +130,7 @@
 
 <script>
 import Notification from '../../../../helpers/Notification';
+import { parseVideoUrl } from '../../../../Helpers/Video';
 export default {
     data() {
         return {
@@ -142,14 +143,14 @@ export default {
                 tags: []
             },
             categories: [],
-            youtubeId: null,
+            previewEmbedUrl: null,
             id: this.$route.params.id,
             errors: {}
         }
     },
     watch: {
         'form.video_url'(newVal) {
-            this.youtubeId = this.extractYouTubeId(newVal);
+            this.syncVideoUrl(newVal);
         }
     },
     mounted() {
@@ -161,21 +162,17 @@ export default {
             axios.get(`/api/gallery/video/${this.id}`)
                 .then(response => {
                     this.form = response.data.data;
-                    this.youtubeId = this.extractYouTubeId(this.form.video_url);
+                    this.syncVideoUrl(this.form.video_url);
                     this.form.tags = Array.isArray(response.data.data.tags) ? response.data.data.tags.map(t => t.name).join(', ') : response.data.data.tags;
                 })
                 .catch(error => {
                     console.log(error);
                 });
         },
-        extractYouTubeId(url) {
-            if (!url) return null;
-
-            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-            const match = url.match(regExp);
-            this.form.video_id = (match && match[2].length === 11) ? match[2] : null;
-
-            return this.form.video_id;
+        syncVideoUrl(url) {
+            const parsed = parseVideoUrl(url);
+            this.form.video_id = parsed ? parsed.id : '';
+            this.previewEmbedUrl = parsed ? parsed.embedUrl : null;
         },
         fetchCategories() {
             axios.get('/api/category')
