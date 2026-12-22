@@ -13,6 +13,7 @@ export default [
             { path: '', name: 'home', component: index },
             { path: 'news/:slug', name: 'newsDetails', component: NewsDetails },
             { path: 'category/:slug', name: 'newsCategory', component: NewsCategory },
+            { path: 'division/:slug', name: 'newsDivision', component: NewsCategory },
             { path: 'search', name: 'newsSearch', component: NewsCategory },
         ]
     }

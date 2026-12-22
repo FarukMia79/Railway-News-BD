@@ -72,7 +72,9 @@
                     সারাদেশে <i class="fa-solid fa-angle-down"></i>
                     <ul class="absolute invisible group-hover:visible w-44 z-10 left-0 top-full bg-primary shadow-lg">
                         <li v-for="d in site.divisions" :key="d.id"
-                            class="text-white hover:bg-[#DCDCDC] hover:text-black border-b border-r border-primary-dark py-2 px-4">{{ d.name }} বিভাগ</li>
+                            class="text-white hover:bg-[#DCDCDC] hover:text-black border-b border-r border-primary-dark">
+                            <router-link :to="divisionLink(d)" class="block py-2 px-4">{{ d.name }} বিভাগ</router-link>
+                        </li>
                     </ul>
                 </li>
 
@@ -96,7 +98,7 @@ import { useRouter } from 'vue-router';
 import defaultLogo from '../../../../public/uploads/logo/logo.png';
 import { site } from '../../Helpers/Site';
 import { bn } from '../../Helpers/Format';
-import { newsLink, categoryLink } from '../../Helpers/Links';
+import { newsLink, categoryLink, divisionLink } from '../../Helpers/Links';
 
 const router = useRouter();
 const term = ref('');

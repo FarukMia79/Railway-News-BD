@@ -120,12 +120,14 @@ const notFound = ref(false);
 const items = ref([]);
 const meta = ref({ current_page: 1, last_page: 1 });
 const category = ref(null);
+const division = ref(null);
 
 const page = computed(() => Number(route.query.page) || 1);
 
 const heading = computed(() => {
     if (route.query.q) return `অনুসন্ধান: ${route.query.q}`;
     if (route.query.date) return `পুরাতন খবর: ${formatDate(route.query.date)}`;
+    if (division.value) return `${division.value.name} বিভাগ`;
     return category.value?.name || '';
 });
 
@@ -144,6 +146,7 @@ async function load() {
     try {
         const params = { page: page.value };
         if (route.name === 'newsCategory') params.category = route.params.slug;
+        if (route.name === 'newsDivision') params.division = route.params.slug;
         if (route.query.q) params.q = route.query.q;
         if (route.query.date) params.date = route.query.date;
 
@@ -151,6 +154,7 @@ async function load() {
         items.value = res.data.data;
         meta.value = res.data.meta;
         category.value = res.data.category;
+        division.value = res.data.division;
         document.title = `${heading.value} | ${site.settings?.site_name || ''}`;
         window.scrollTo({ top: 0 });
     } catch (e) {

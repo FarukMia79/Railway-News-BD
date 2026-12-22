@@ -126,12 +126,14 @@ class SiteController extends Controller
     {
         $request->validate([
             'category' => 'nullable|string|max:150',
+            'division' => 'nullable|string|max:150',
             'q'        => 'nullable|string|max:100',
             'date'     => 'nullable|date',
         ]);
 
         $query    = $this->published();
         $category = null;
+        $division = null;
 
         if ($request->filled('category')) {
             $slug = $request->category;
@@ -144,6 +146,19 @@ class SiteController extends Controller
             }
             $category = ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug ?: (string) $c->id];
             $query->where('category_id', $c->id);
+        }
+
+        if ($request->filled('division')) {
+            $slug = $request->division;
+            $d = Division::where('slug', $slug)
+                ->orWhere('id', is_numeric($slug) ? (int) $slug : 0)
+                ->first();
+
+            if (!$d) {
+                return response()->json(['message' => 'Division not found'], 404);
+            }
+            $division = ['id' => $d->id, 'name' => $d->name, 'slug' => $d->slug ?: (string) $d->id];
+            $query->where('division_id', $d->id);
         }
 
         if ($request->filled('q')) {
@@ -160,6 +175,7 @@ class SiteController extends Controller
 
         $result = $this->paginated($query->latest()->paginate(12), fn ($n) => $this->card($n, true));
         $result['category'] = $category;
+        $result['division'] = $division;
 
         return response()->json($result);
     }
