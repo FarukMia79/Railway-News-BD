@@ -129,7 +129,7 @@
 
 <script>
 import Notification from '../../../../Helpers/Notification';
-import AppStorage from '../../../../helpers/AppStorage';
+import AppStorage from '../../../../Helpers/AppStorage';
 import { compressImage } from '../../../../Helpers/ImageCompress';
 
 export default {

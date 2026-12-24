@@ -204,7 +204,7 @@
 </template>
 
 <script>
-import Notification from '../../../helpers/Notification';
+import Notification from '../../../Helpers/Notification';
 import RichTextEditor from '../../components/RichTextEditor.vue';
 import TagSelector from '../../components/TagSelector.vue';
 export default {

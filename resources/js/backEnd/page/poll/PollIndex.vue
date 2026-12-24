@@ -144,7 +144,7 @@
 </template>
 
 <script>
-import Notification from '../../../helpers/Notification';
+import Notification from '../../../Helpers/Notification';
 
 export default {
     data() {

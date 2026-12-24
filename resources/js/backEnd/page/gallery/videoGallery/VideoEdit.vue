@@ -129,7 +129,7 @@
 </template>
 
 <script>
-import Notification from '../../../../helpers/Notification';
+import Notification from '../../../../Helpers/Notification';
 import { parseVideoUrl } from '../../../../Helpers/Video';
 export default {
     data() {

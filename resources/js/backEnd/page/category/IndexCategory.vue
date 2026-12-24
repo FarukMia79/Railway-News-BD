@@ -104,7 +104,7 @@
 </template>
 
 <script>
-import AppStorage from '../../../helpers/AppStorage';
+import AppStorage from '../../../Helpers/AppStorage';
 export default {
     data() {
         return {
