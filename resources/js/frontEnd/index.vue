@@ -1,302 +1,231 @@
 <template>
     <!-- loading -->
-    <div v-if="loading" class="animate-pulse space-y-7 mb-7">
-        <div class="flex flex-col md:flex-row gap-7">
-            <div class="w-full md:w-1/2 aspect-video bg-gray-200"></div>
-            <div class="w-full md:w-1/2 h-80 bg-gray-200"></div>
+    <div v-if="loading" class="rn-container py-8 animate-pulse">
+        <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 space-y-3"><div v-for="i in 4" :key="i" class="h-16 bg-gray-200 rounded-xl"></div></div>
+            <div class="lg:col-span-8 aspect-[16/9] bg-gray-200 rounded-2xl"></div>
         </div>
-        <div class="h-10 bg-gray-200"></div>
-        <div class="h-64 bg-gray-200"></div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
+            <div v-for="i in 4" :key="i" class="aspect-[16/9] bg-gray-200 rounded-2xl"></div>
+        </div>
     </div>
 
     <!-- error -->
-    <div v-else-if="error" class="py-24 text-center text-gray-500">
-        <i class="fa-solid fa-triangle-exclamation text-4xl mb-3 block"></i>
+    <div v-else-if="error" class="rn-container py-24 text-center text-gray-500">
+        <i class="fa-solid fa-triangle-exclamation text-4xl mb-3 block text-accent"></i>
         <p class="text-xl">সংবাদ লোড করা যায়নি।</p>
         <button @click="load" class="mt-4 bg-highlight text-white px-6 py-2 cursor-pointer">আবার চেষ্টা করুন</button>
     </div>
 
     <!-- empty -->
-    <div v-else-if="!data.sections.length && !data.slider.length" class="py-24 text-center text-gray-500">
-        <i class="fa-solid fa-train text-5xl mb-4 block text-primary"></i>
+    <div v-else-if="!data.sections.length && !data.latest.length" class="rn-container py-24 text-center text-gray-500">
+        <i class="fa-solid fa-train-subway text-5xl mb-4 block text-primary"></i>
         <p class="text-2xl">এখনো কোনো খবর প্রকাশিত হয়নি।</p>
         <p class="mt-2">অ্যাডমিন প্যানেল থেকে প্রথম খবরটি প্রকাশ করুন।</p>
     </div>
 
-    <template v-else>
-        <!-- ================= hero ================= -->
-        <div class="w-full flex flex-col md:flex-row justify-between gap-7 mb-7">
-            <div class="w-full md:w-1/2 relative group shadow-md p-1 bg-white h-full">
-                <swiper :modules="modules" :slides-per-view="1" :loop="data.slider.length > 1" :speed="800"
-                    :autoplay="{ delay: 3500, disableOnInteraction: false }"
-                    :navigation="{ nextEl: '.hero-next', prevEl: '.hero-prev' }" class="w-full">
-                    <swiper-slide v-for="n in data.slider" :key="n.id">
-                        <router-link :to="newsLink(n)" class="relative block w-full">
-                            <NewsImage :src="n.image" :alt="n.title" class="w-full object-cover" />
-                            <div class="absolute bottom-0 left-0 w-full bg-black/50 text-white px-6 py-2">
-                                <h2 class="text-lg md:text-xl lg:text-2xl font-medium leading-tight">{{ n.title }}</h2>
-                            </div>
-                        </router-link>
-                    </swiper-slide>
-                </swiper>
-
-                <button class="hero-prev absolute left-2 top-1/3 z-10 w-10 h-12 flex items-center justify-center cursor-pointer">
-                    <i class="fa-solid fa-angle-left text-white text-3xl"></i>
-                </button>
-                <button class="hero-next absolute right-2 top-1/3 z-10 w-10 h-12 flex items-center justify-center cursor-pointer">
-                    <i class="fa-solid fa-angle-right text-white text-3xl"></i>
-                </button>
-            </div>
-
-            <div class="w-full md:w-1/2 flex flex-col md:flex-row gap-7">
-                <!-- latest / popular -->
-                <div class="w-full md:w-1/2 md:h-77.5 lg:h-95 xl:h-96.25 2xl:h-105 overflow-hidden flex flex-col bg-white">
-                    <div class="flex text-sm md:text-base lg:text-lg font-bold">
-                        <button v-for="t in tabs" :key="t.key" @click="activeTab = t.key" :aria-selected="activeTab === t.key"
-                            class="w-1/2 aria-selected:border-t-3 aria-selected:border-accent aria-selected:bg-[#f0f0f0] bg-[#d2d5db] py-1 aria-selected:text-black text-gray-600 cursor-pointer">
-                            {{ t.label }}
-                        </button>
-                    </div>
-                    <div class="overflow-y-auto border-x border-b border-[#bec9d2] px-1">
-                        <div v-for="n in data[activeTab]" :key="n.id" class="flex border-b border-[#bec9d2] py-2 gap-3">
-                            <router-link :to="newsLink(n)" class="w-42.5 md:w-15.5 lg:w-20.5 xl:w-32.5 shrink-0">
-                                <NewsImage :src="n.image" :alt="n.title" class="w-full h-auto" />
-                            </router-link>
-                            <div class="flex-1 overflow-hidden pr-2">
-                                <router-link :to="newsLink(n)"
-                                    class="text-base lg:text-lg font-medium w-fit cursor-pointer hover:text-accent transition-colors duration-600 leading-snug">
-                                    {{ n.title }}
-                                </router-link>
-                                <p v-if="activeTab === 'popular'" class="text-xs text-gray-500 mt-1"><i class="fa-regular fa-eye"></i> {{ bn(n.views) }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- featured -->
-                <div v-if="data.featured" class="group w-full md:w-1/2 h-fit shadow-lg overflow-hidden">
-                    <router-link :to="newsLink(data.featured)" class="block overflow-hidden">
-                        <NewsImage :src="data.featured.image" :alt="data.featured.title"
-                            class="w-full h-full transition-transform duration-600 group-hover:scale-110" />
-                    </router-link>
-                    <div class="py-4 px-2">
-                        <router-link :to="newsLink(data.featured)"
-                            class="block text-lg md:text-xl lg:text-2xl font-medium transition-colors duration-600 hover:text-highlight pb-2">
-                            {{ data.featured.title }}
-                        </router-link>
-                        <p class="text-sm lg:text-base text-[#333] line-clamp-4">{{ data.featured.excerpt }}</p>
-                        <router-link :to="newsLink(data.featured)" class="text-highlight hover:text-accent cursor-pointer pl-1">বিস্তারিত...</router-link>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- header ads -->
-        <AdBanner :ads="data.ads.header" />
-
-        <div class="flex w-full gap-7">
-            <!-- ================= main column ================= -->
-            <div class="w-full md:w-2/3">
-
-                <!-- block 1: list grid -->
-                <template v-if="first">
-                    <SectionTitle :title="first.name" :to="categoryLink(first)" mb="" />
-                    <div class="w-full mb-7">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-7 w-full">
-                            <div v-for="n in first.items" :key="n.id" class="flex border-b border-[#bec9d2] py-2 gap-3">
-                                <router-link :to="newsLink(n)" class="w-42.5 md:w-32.5 shrink-0">
-                                    <NewsImage :src="n.image" :alt="n.title" class="w-full h-auto" />
-                                </router-link>
-                                <div class="flex-1 overflow-hidden pr-2">
-                                    <router-link :to="newsLink(n)"
-                                        class="text-base lg:text-lg font-medium w-fit cursor-pointer hover:text-accent transition-colors duration-600 leading-snug">
-                                        {{ n.title }}
+    <div v-else>
+        <!-- ================= Lead News Area (.lead-news-area) ================= -->
+        <section class="lead-news-area">
+            <div class="rn-container">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-9">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                            <!-- 4 Lead List Items -->
+                            <div class="lg:col-span-5 order-2 lg:order-1">
+                                <div v-for="n in heroList" :key="n.id" class="lead-news-list">
+                                    <router-link :to="newsLink(n)" class="grid grid-cols-12 gap-2 items-start">
+                                        <div class="col-span-5 lead-list-img">
+                                            <NewsImage :src="n.image" :alt="n.title" class="w-full aspect-[16/9] object-cover" />
+                                        </div>
+                                        <div class="col-span-7 Desc">
+                                            <h3 class="Title line-clamp-3">{{ n.title }}</h3>
+                                        </div>
                                     </router-link>
-                                    <p class="text-xs text-gray-500 mt-1">{{ formatDate(n.created_at) }}</p>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                </template>
 
-                <AdBanner :ads="data.ads.content_top" wrap="w-full mb-7 flex flex-col gap-4" />
-
-                <!-- block 2: 3-column cards -->
-                <template v-if="second">
-                    <SectionTitle :title="second.name" :to="categoryLink(second)" mb="" />
-                    <div class="w-full mb-7">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-7 gap-y-2 w-full">
-                            <div v-for="n in second.items.slice(0, 6)" :key="n.id" class="group overflow-hidden shadow-lg/5 py-2">
-                                <router-link :to="newsLink(n)" class="block overflow-hidden">
-                                    <NewsImage :src="n.image" :alt="n.title"
-                                        class="w-full h-full object-cover transition-transform duration-600 group-hover:scale-110" />
-                                </router-link>
-                                <div class="p-2">
-                                    <router-link :to="newsLink(n)"
-                                        class="text-base lg:text-lg font-medium cursor-pointer hover:text-accent transition-colors duration-600">
-                                        {{ n.title }}
+                            <!-- Main Lead Story -->
+                            <div v-if="heroLead" class="lg:col-span-7 order-1 lg:order-2">
+                                <div class="lead-news">
+                                    <router-link :to="newsLink(heroLead)">
+                                        <div class="lead-img">
+                                            <NewsImage :src="heroLead.image" :alt="heroLead.title" class="w-full aspect-[16/9] object-cover" />
+                                        </div>
+                                        <div class="Desc">
+                                            <h1 class="Title">{{ heroLead.title }}</h1>
+                                            <div v-if="heroLead.excerpt" class="Brief">
+                                                <p>{{ heroLead.excerpt }}</p>
+                                            </div>
+                                        </div>
                                     </router-link>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </template>
 
-                <AdBanner :ads="data.ads.content_bottom" wrap="w-full mb-7 flex flex-col gap-4" />
-
-                <!-- pairs of category blocks -->
-                <template v-for="(pair, pi) in pairs" :key="pi">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
-                        <CategoryBlock v-for="s in pair" :key="s.id" :section="s" />
+                    <!-- Right Ad Slot -->
+                    <div class="lg:col-span-3 order-3 flex items-center justify-center">
+                        <AdBanner v-if="data.ads.content_top.length" :ads="data.ads.content_top" wrap="flex flex-col gap-4 items-center" />
                     </div>
+                </div>
+            </div>
+        </section>
 
-                    <!-- photo + video galleries after the first pair row -->
-                    <template v-if="pi === 0">
-                        <div v-if="data.photos.length" class="mb-7">
-                            <SectionTitle title="ফটো গ্যালারি" />
-                            <div class="relative">
-                                <swiper :modules="modules" :slides-per-view="1" :loop="data.photos.length > 1" :speed="800"
-                                    :autoplay="{ delay: 3500, disableOnInteraction: false }"
-                                    :navigation="{ nextEl: '.photo-next', prevEl: '.photo-prev' }">
-                                    <swiper-slide v-for="p in data.photos" :key="p.id">
-                                        <div class="relative w-full">
-                                            <img :src="p.image" :alt="p.caption" class="w-full" loading="lazy">
-                                            <div v-if="p.caption" class="absolute bottom-0 left-0 w-full bg-black/50 text-white py-3">
-                                                <h3 class="text-lg md:text-xl lg:text-2xl px-6">{{ p.caption }}</h3>
-                                            </div>
-                                        </div>
-                                    </swiper-slide>
-                                </swiper>
-                                <button class="photo-prev absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-12 flex items-center justify-center cursor-pointer">
-                                    <i class="fa-solid fa-angle-left text-white text-3xl"></i>
-                                </button>
-                                <button class="photo-next absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-12 flex items-center justify-center cursor-pointer">
-                                    <i class="fa-solid fa-angle-right text-white text-3xl"></i>
-                                </button>
+        <!-- ================= SpecialTwo 8-Card Grid (.specialTwo-area) ================= -->
+        <section v-if="grid8.length" class="specialTwo-area">
+            <div class="rn-container">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5">
+                    <div v-for="n in grid8" :key="n.id" class="spc-two-list">
+                        <router-link :to="newsLink(n)" class="flex sm:block gap-3.5 items-start">
+                            <div class="spc-two-img w-[140px] sm:w-full shrink-0">
+                                <NewsImage :src="n.image" :alt="n.title" class="w-full aspect-[16/9] object-cover" />
                             </div>
-                        </div>
-
-                        <div v-if="data.videos.length" class="mb-7">
-                            <SectionTitle title="ভিডিও গ্যালারি" />
-                            <div class="relative group/vid">
-                                <swiper :modules="modules"
-                                    :breakpoints="{ 0: { slidesPerView: 1, spaceBetween: 16 }, 768: { slidesPerView: 2, spaceBetween: 20 }, 1024: { slidesPerView: 3, spaceBetween: 20 } }"
-                                    :loop="data.videos.length > 3" :speed="700"
-                                    :autoplay="{ delay: 3500, disableOnInteraction: true, pauseOnMouseEnter: true }"
-                                    :navigation="{ nextEl: '.video-next', prevEl: '.video-prev' }">
-                                    <swiper-slide v-for="v in data.videos" :key="v.id">
-                                        <div class="bg-white shadow-md overflow-hidden h-full">
-                                            <div class="aspect-video w-full bg-black">
-                                                <iframe class="w-full h-full" :src="videoEmbedSrc(v)" :title="v.title"
-                                                    frameborder="0" loading="lazy"
-                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                                    allowfullscreen></iframe>
-                                            </div>
-                                            <p class="p-2 font-medium line-clamp-2">{{ v.title }}</p>
-                                        </div>
-                                    </swiper-slide>
-                                </swiper>
-                                <button v-if="data.videos.length > 1" type="button"
-                                    class="video-prev absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-accent text-white flex items-center justify-center shadow transition cursor-pointer">
-                                    <i class="fa-solid fa-angle-left text-lg"></i>
-                                </button>
-                                <button v-if="data.videos.length > 1" type="button"
-                                    class="video-next absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-accent text-white flex items-center justify-center shadow transition cursor-pointer">
-                                    <i class="fa-solid fa-angle-right text-lg"></i>
-                                </button>
+                            <div class="Desc min-w-0">
+                                <h3 class="Title line-clamp-3">{{ n.title }}</h3>
                             </div>
-                        </div>
-                    </template>
-                </template>
-
-                <!-- galleries when there are not enough categories for a pair row -->
-                <template v-if="!pairs.length">
-                    <div v-if="data.videos.length" class="mb-7">
-                        <SectionTitle title="ভিডিও গ্যালারি" />
-                        <div class="relative group/vid">
-                            <swiper :modules="modules"
-                                :breakpoints="{ 0: { slidesPerView: 1, spaceBetween: 16 }, 768: { slidesPerView: 2, spaceBetween: 20 }, 1024: { slidesPerView: 3, spaceBetween: 20 } }"
-                                :loop="data.videos.length > 3" :speed="700"
-                                :autoplay="{ delay: 3500, disableOnInteraction: true, pauseOnMouseEnter: true }"
-                                :navigation="{ nextEl: '.video-fallback-next', prevEl: '.video-fallback-prev' }">
-                                <swiper-slide v-for="v in data.videos" :key="v.id">
-                                    <div class="bg-white shadow-md overflow-hidden h-full">
-                                        <div class="aspect-video w-full bg-black">
-                                            <iframe class="w-full h-full" :src="videoEmbedSrc(v)" :title="v.title" frameborder="0" loading="lazy" allowfullscreen></iframe>
-                                        </div>
-                                        <p class="p-2 font-medium line-clamp-2">{{ v.title }}</p>
-                                    </div>
-                                </swiper-slide>
-                            </swiper>
-                            <button v-if="data.videos.length > 1" type="button"
-                                class="video-fallback-prev absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-accent text-white flex items-center justify-center shadow transition cursor-pointer">
-                                <i class="fa-solid fa-angle-left text-lg"></i>
-                            </button>
-                            <button v-if="data.videos.length > 1" type="button"
-                                class="video-fallback-next absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-accent text-white flex items-center justify-center shadow transition cursor-pointer">
-                                <i class="fa-solid fa-angle-right text-lg"></i>
-                            </button>
-                        </div>
+                        </router-link>
                     </div>
-                </template>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= Category Blocks ================= -->
+        <template v-for="(s, i) in data.sections" :key="s.id">
+            <div :class="sectionClass(i)">
+                <div class="rn-container">
+                    <CategoryBlock :section="s" :layout="layoutOf(i)" :latest="data.latest" :popular="data.popular" />
+                </div>
             </div>
 
-            <!-- ================= sidebar ================= -->
-            <div class="overflow-hidden hidden md:block flex-1">
-                <div class="mb-7">
-                    <div class="flex items-center bg-[#f7f7f7] text-[#333] text-lg border-l-5 border-accent p-2 mb-2">
-                        <h4>ফেসবুকে আমরা...</h4>
-                    </div>
-                    <div v-if="site.settings?.social?.facebook" ref="fbWrap" class="mb-4 flex justify-center w-full">
-                        <iframe v-if="fbSrc" :src="fbSrc" :width="fbWidth" height="380" style="border:none;overflow:hidden" scrolling="no"
-                            frameborder="0" allowfullscreen="true" loading="lazy"
-                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+            <div v-if="i === 1 && data.ads.content_bottom.length" class="rn-container my-5">
+                <AdBanner :ads="data.ads.content_bottom" wrap="flex flex-col md:flex-row gap-4 justify-center" />
+            </div>
+        </template>
+
+        <!-- ================= Video Section (.entertainment-area) ================= -->
+        <section v-if="videoItems.length" class="entertainment-area">
+            <div class="rn-container">
+                <SectionTitle title="ভিডিও" dark />
+                <div class="flex flex-col lg:flex-row gap-5">
+                    <!-- Main Video (55%) -->
+                    <div class="w-full lg:w-[55%]">
+                        <div class="DVideoTop cursor-pointer" @click="activeVideo = videoItems[0]">
+                            <div class="relative overflow-hidden aspect-[16/9] bg-black">
+                                <img :src="videoThumb(videoItems[0])" :alt="videoItems[0].title" class="w-full h-full object-cover">
+                                <span class="videoIcon">
+                                    <i class="fab fa-youtube"></i>
+                                </span>
+                            </div>
+                            <div class="Desc">
+                                <h3 class="Title">{{ videoItems[0].title }}</h3>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="flex items-center bg-[#f7f7f7] text-[#333] text-lg border-l-5 border-accent p-2 mb-2">
-                        <h4>পুরাতন খবর</h4>
+                    <!-- 4 Side Videos (45%) -->
+                    <div class="w-full lg:w-[45%] grid grid-cols-2 gap-4 content-start">
+                        <div v-for="v in videoItems.slice(1, 5)" :key="v.id" class="DVideoListItem cursor-pointer" @click="activeVideo = v">
+                            <div class="relative overflow-hidden aspect-[16/9] bg-black">
+                                <img :src="videoThumb(v)" :alt="v.title" class="w-full h-full object-cover">
+                                <span class="videoIcon">
+                                    <i class="fab fa-youtube"></i>
+                                </span>
+                            </div>
+                            <div class="Desc">
+                                <h3 class="Title">{{ v.title }}</h3>
+                            </div>
+                        </div>
                     </div>
-                    <form @submit.prevent="searchByDate" class="flex text-lg">
-                        <input v-model="oldDate" type="date"
-                            class="flex-1 min-w-0 border border-[#bec9d2] focus:outline-none focus:ring-1 focus:ring-highlight py-2 px-2">
-                        <button type="submit" class="bg-highlight text-white hover:bg-secondary transition py-2 px-6 cursor-pointer">খুজুন</button>
-                    </form>
                 </div>
+            </div>
+        </section>
 
-                <CategoryBlock v-for="s in sideSections" :key="s.id" :section="s" />
+        <!-- ================= Photo Gallery (.VideoSection) ================= -->
+        <section v-if="data.photos.length" class="VideoSection">
+            <div class="rn-container">
+                <SectionTitle title="ফটো গ্যালারি" />
+                <div class="flex flex-col lg:flex-row gap-5">
+                    <!-- Main Photo (55%) -->
+                    <div class="w-full lg:w-[55%]">
+                        <div class="DVideoTop cursor-pointer" @click="activePhoto = data.photos[0]">
+                            <div class="relative overflow-hidden aspect-[16/9] bg-gray-200">
+                                <img :src="data.photos[0].image" :alt="data.photos[0].caption" loading="lazy" class="w-full h-full object-cover">
+                                <span class="videoIcon">
+                                    <i class="fas fa-camera"></i>
+                                </span>
+                            </div>
+                            <div class="Desc">
+                                <h3 class="Title">{{ data.photos[0].caption }}</h3>
+                            </div>
+                        </div>
+                    </div>
 
-                <AdBanner :ads="data.ads.sidebar" wrap="w-full mb-7 flex flex-col gap-4" />
+                    <!-- 4 Side Photos (45%) -->
+                    <div class="w-full lg:w-[45%] grid grid-cols-2 gap-4 content-start">
+                        <div v-for="p in data.photos.slice(1, 5)" :key="p.id" class="DVideoListItem cursor-pointer" @click="activePhoto = p">
+                            <div class="relative overflow-hidden aspect-[16/9] bg-gray-200">
+                                <img :src="p.image" :alt="p.caption" loading="lazy" class="w-full h-full object-cover">
+                                <span class="videoIcon">
+                                    <i class="fas fa-camera"></i>
+                                </span>
+                            </div>
+                            <div class="Desc">
+                                <h3 class="Title">{{ p.caption }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Video Player Modal -->
+        <div v-if="activeVideo" class="fixed inset-0 z-[120] bg-black/80 flex items-center justify-center p-4" @click.self="activeVideo = null">
+            <div class="w-full max-w-3xl bg-[#232327] rounded-xl overflow-hidden shadow-2xl">
+                <div class="flex items-center justify-between px-4 py-3 border-b border-gray-700">
+                    <h3 class="text-white font-semibold text-lg line-clamp-1">{{ activeVideo.title }}</h3>
+                    <button type="button" @click="activeVideo = null" class="text-gray-300 hover:text-accent text-xl cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="aspect-video w-full bg-black">
+                    <iframe class="w-full h-full" :src="activeVideo.src" :title="activeVideo.title" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen></iframe>
+                </div>
             </div>
         </div>
 
-        <!-- news stories rail -->
-        <NewsStories :stories="stories" />
-    </template>
+        <!-- Photo Lightbox Modal -->
+        <div v-if="activePhoto" class="fixed inset-0 z-[120] bg-black/85 flex items-center justify-center p-4" @click.self="activePhoto = null">
+            <div class="w-full max-w-3xl bg-white rounded-xl overflow-hidden shadow-2xl">
+                <div class="relative bg-black">
+                    <img :src="activePhoto.image" :alt="activePhoto.caption" class="w-full max-h-[75vh] object-contain mx-auto">
+                    <button type="button" @click="activePhoto = null"
+                        class="absolute top-3 right-3 w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <p v-if="activePhoto.caption" class="p-4 text-[18px] font-semibold text-[#222]">{{ activePhoto.caption }}</p>
+            </div>
+        </div>
+    </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
-import { useRouter } from 'vue-router';
-import { Autoplay, Pagination, Navigation } from 'swiper/modules';
-import NewsImage from './components/NewsImage.vue';
-import NewsStories from './components/NewsStories.vue';
+import { ref, computed, onMounted } from 'vue';
 import SectionTitle from './components/SectionTitle.vue';
 import CategoryBlock from './components/CategoryBlock.vue';
+import NewsImage from './components/NewsImage.vue';
 import AdBanner from './components/AdBanner.vue';
-import { site } from '../Helpers/Site';
-import { newsLink, categoryLink } from '../Helpers/Links';
+import { newsLink } from '../Helpers/Links';
 import { videoEmbedSrc } from '../Helpers/Video';
-import { bn, formatDate } from '../Helpers/Format';
-
-const modules = [Autoplay, Pagination, Navigation];
-const router = useRouter();
-
-const tabs = [{ key: 'latest', label: 'সর্বশেষ সংবাদ' }, { key: 'popular', label: 'জনপ্রিয় সংবাদ' }];
-const activeTab = ref('latest');
 
 const loading = ref(true);
 const error = ref(false);
-const oldDate = ref('');
+const activeVideo = ref(null);
+const activePhoto = ref(null);
+
 const data = ref({
     slider: [], latest: [], popular: [], featured: null, sections: [], photos: [], videos: [],
     ads: { header: [], sidebar: [], content_top: [], content_bottom: [] },
@@ -316,58 +245,30 @@ async function load() {
 }
 onMounted(load);
 
-// ---- stories: combine latest & slider news (preferring ones with images) ----
-const stories = computed(() => {
-    const seen = new Set();
-    const pool = [...(data.value.latest || []), ...(data.value.slider || []), ...(data.value.popular || [])]
-        .filter((n) => n && !seen.has(n.id) && seen.add(n.id));
-    const withImages = pool.filter((n) => n.image);
-    return (withImages.length >= 4 ? withImages : pool).slice(0, 10);
-});
+const heroLead = computed(() => data.value.slider[0] || data.value.latest[0] || null);
+const pool = computed(() => data.value.latest.filter((n) => n.id !== heroLead.value?.id));
+const heroList = computed(() => pool.value.slice(0, 4));
+const grid8 = computed(() => pool.value.slice(4, 12));
 
-// ---- layout: first two categories get special blocks, the rest are paired / go to the sidebar ----
-const first = computed(() => data.value.sections[0] || null);
-const second = computed(() => data.value.sections[1] || null);
-const rest = computed(() => data.value.sections.slice(2));
+const SUB_LAYOUTS = ['lifestyle', 'bigGrid', 'dark'];
+const layoutOf = (i) => (i === 0 ? 'split' : SUB_LAYOUTS[(i - 1) % SUB_LAYOUTS.length]);
+const sectionClass = (i) => {
+    const l = layoutOf(i);
+    if (l === 'split') return 'dhaka-express-spc';
+    if (l === 'dark') return 'entertainment-area';
+    return 'lifestyle-area';
+};
 
-const sideCount = computed(() => (rest.value.length >= 4 ? Math.floor(rest.value.length / 3) : 0));
-const mainRest = computed(() => rest.value.slice(0, rest.value.length - sideCount.value));
-const sideSections = computed(() => (sideCount.value ? rest.value.slice(-sideCount.value) : []));
+const videoItems = computed(() =>
+    (data.value.videos || [])
+        .map((v) => ({ id: v.id, title: v.title, video_id: v.video_id, src: videoEmbedSrc(v) }))
+        .filter((v) => v.src)
+        .slice(0, 5)
+);
 
-const pairs = computed(() => {
-    const out = [];
-    for (let i = 0; i < mainRest.value.length; i += 2) out.push(mainRest.value.slice(i, i + 2));
-    return out;
-});
-
-const fbWrap = ref(null);
-const fbWidth = ref(0);
-let fbObserver = null;
-
-watch(fbWrap, (el) => {
-    if (fbObserver) {
-        fbObserver.disconnect();
-        fbObserver = null;
-    }
-    if (!el) return;
-    const sync = () => {
-        const w = Math.min(500, Math.max(180, Math.floor(el.clientWidth)));
-        if (w && Math.abs(w - fbWidth.value) >= 4) fbWidth.value = w;
-    };
-    sync();
-    fbObserver = new ResizeObserver(sync);
-    fbObserver.observe(el);
-});
-
-onBeforeUnmount(() => fbObserver?.disconnect());
-
-const fbSrc = computed(() => {
-    const url = site.settings?.social?.facebook;
-    if (!url || !fbWidth.value) return '';
-    return `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(url)}&tabs=timeline&width=${fbWidth.value}&height=380&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true`;
-});
-
-function searchByDate() {
-    if (oldDate.value) router.push({ name: 'newsSearch', query: { date: oldDate.value } });
+function videoThumb(v) {
+    if (v.video_id) return `https://img.youtube.com/vi/${v.video_id}/hqdefault.jpg`;
+    const match = v.src?.match(/embed\/([^?]+)/);
+    return match ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : '';
 }
 </script>

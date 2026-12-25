@@ -30,7 +30,7 @@
 
         <meta name="theme-color" content="{{ $t['primary'] }}">
 
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;700;900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         {{-- Theme colors chosen in Admin > Settings > Theme (applied before first paint) --}}
         <style>
@@ -57,7 +57,7 @@
         @endif
     </head>
     <body>
-        <div class="bg-[#f2f2f2] " id="app"></div>
+        <div class="bg-white" id="app"></div>
         <script>window.__SITE__ = {{ \Illuminate\Support\Js::from($site) }};</script>
     </body>
 </html>

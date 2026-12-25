@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@import './SolaimanLipi.css';
+@import './railnews24.css';
 @import "@fortawesome/fontawesome-free/css/all.min.css"; 
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -10,7 +12,41 @@
 
 @theme {
     /* ২. পুরো সাইটের ডিফল্ট ফন্ট  */
-    --font-sans: 'Noto Serif Bengali', 'Siyamrupali', 'Arial', serif;
+    --font-sans: 'SolaimanLipi', 'Hind Siliguri', 'Noto Sans Bengali', 'Siyamrupali', 'Arial', sans-serif;
+}
+
+.site-front {
+    font-family: 'SolaimanLipi', 'Hind Siliguri', sans-serif;
+    color: #222;
+    background-color: #fff;
+}
+
+.rn-container {
+    max-width: 1140px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.rn-img-zoom {
+    border-radius: 15px;
+    overflow: hidden;
+}
+.rn-img-zoom img {
+    border-radius: 15px;
+    transition: all 0.5s ease;
+}
+.group:hover .rn-img-zoom img {
+    transform: scale(1.1);
+}
+
+.rn-overlay-gradient::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(180deg, transparent, transparent 45%, rgba(0, 0, 0, 0.88));
+    pointer-events: none;
 }
 
 /* =====================================================================

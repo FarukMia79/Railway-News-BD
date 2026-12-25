@@ -1,0 +1,655 @@
+/* Exact design styles ported from railnews24.com (eMythMakers715f.css) */
+.site-front {
+    --primary-color: var(--theme-primary, #ED2024);
+    --secondary-color: var(--theme-highlight, #006b4e);
+    --accent-color: var(--theme-accent, #ED2024);
+    --back-color: #222;
+    --white-color: #fff;
+    --gray-color: #ecf0e7;
+    --bg-color: #232327;
+    font-family: 'SolaimanLipi', 'Hind Siliguri', sans-serif;
+    font-size: 20px;
+    background: var(--white-color);
+    color: #222;
+    overflow-x: hidden;
+}
+
+.site-front .rn-container {
+    width: 100%;
+    max-width: calc(100% - 150px);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+@media (min-width: 1600px) {
+    .site-front .rn-container {
+        max-width: 1140px;
+    }
+}
+
+@media (max-width: 1200px) {
+    .site-front .rn-container {
+        max-width: 100%;
+    }
+}
+
+.site-front .Desc .Title {
+    font-size: 18px;
+    font-weight: 600;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 26px;
+    transition: all 0.3s ease;
+}
+
+.site-front .Brief p {
+    font-size: 15px;
+    line-height: 24px;
+    color: #5a5a5a;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Section Heading */
+.site-front .section-heading {
+    border-bottom: 1px solid var(--gray-color);
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.site-front .section-heading h2 {
+    font-size: 24px;
+    padding-left: 30px;
+    position: relative;
+    display: inline-block;
+    line-height: 28px;
+    font-weight: 600;
+}
+
+.site-front .section-heading h2 i {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--secondary-color);
+    font-size: 20px;
+}
+
+/* Header & Sticky Main Menu */
+.site-front .header-top {
+    padding: 20px 0;
+}
+
+.site-front .dataATime p {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--back-color);
+}
+
+.site-front .logo img {
+    width: 340px;
+    max-height: 130px;
+    object-fit: contain;
+}
+
+.site-front .HeaderTopSocialIcon {
+    display: flex;
+    gap: 9px;
+    justify-content: center;
+}
+
+.site-front .HeaderTopSocialIcon a {
+    display: flex;
+}
+
+.site-front .HeaderTopSocialIcon a i {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    line-height: 24px;
+    text-align: center;
+    color: var(--white-color);
+    border-radius: 50%;
+}
+
+.site-front .main-menu {
+    background: var(--primary-color);
+    border-top: 3px double #ccc;
+    border-bottom: 1px solid #ccc;
+}
+
+.site-front .sticky-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--primary-color);
+    border: none;
+    box-shadow: 0px 1px 8px 0 #0000003d;
+}
+
+.site-front .sticky-menu .logo img {
+    width: auto;
+    height: 52px;
+    max-width: 190px;
+    object-fit: contain;
+}
+
+.site-front .main-menu .nav-link-rn {
+    color: #fff;
+    font-size: 18px;
+    padding: 10px 10px;
+    display: block;
+    white-space: nowrap;
+}
+
+.site-front .sticky-menu .nav-link-rn {
+    font-size: 17px;
+    padding: 10px 8px;
+}
+
+.site-front .main-menu .nav-link-rn:hover {
+    color: #eee;
+}
+
+/* Lead News Area */
+.site-front .lead-news-area {
+    padding: 40px 0 30px 0;
+}
+
+.site-front .lead-news-list {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gray-color);
+}
+
+.site-front .lead-news-list .Desc .Title {
+    font-weight: normal;
+}
+
+.site-front .lead-news-list:last-child {
+    margin-bottom: 0;
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.site-front .lead-list-img,
+.site-front .lead-img,
+.site-front .spc-two-img,
+.site-front .DhakaExSpc-img,
+.site-front .DhakaExSpc-lead-img,
+.site-front .other-Two-lead-img,
+.site-front .othersTwo-list-img,
+.site-front .others-two-list-two-img,
+.site-front .enMent-list-img,
+.site-front .enMent-lead-img {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.site-front .lead-list-img img,
+.site-front .lead-img img,
+.site-front .spc-two-img img,
+.site-front .DhakaExSpc-img img,
+.site-front .DhakaExSpc-lead-img img,
+.site-front .other-Two-lead-img img,
+.site-front .othersTwo-list-img img,
+.site-front .others-two-list-two-img img,
+.site-front .enMent-list-img img,
+.site-front .enMent-lead-img img {
+    border-radius: 15px;
+    transition: all 0.5s ease;
+}
+
+.site-front .lead-news .Desc {
+    padding: 7px;
+}
+
+.site-front .lead-news .Desc .Title {
+    color: var(--back-color);
+    font-size: 24px;
+    line-height: 30px;
+    margin: 5px 0;
+}
+
+.site-front .lead-news .Desc .Brief p {
+    -webkit-line-clamp: 2;
+}
+
+.site-front .lead-news:hover .Desc .Title,
+.site-front .lead-news-list:hover .Desc .Title,
+.site-front .spc-two-list:hover .Desc .Title,
+.site-front .DhakaExSpc-list:hover .Desc .Title,
+.site-front .DhakaExSpc-lead-wrap:hover .Desc .Title,
+.site-front .others-Two-lead:hover .Desc .Title,
+.site-front .othersTwo-list:hover .Desc .Title,
+.site-front .others-two-list-two:hover .Desc .Title,
+.site-front .enMent-list:hover .Desc .Title,
+.site-front .enMent-lead:hover .Desc .Title {
+    color: var(--accent-color);
+}
+
+.site-front .lead-news:hover .lead-img img,
+.site-front .lead-news-list:hover .lead-list-img img,
+.site-front .spc-two-list:hover .spc-two-img img,
+.site-front .DhakaExSpc-list:hover .DhakaExSpc-img img,
+.site-front .DhakaExSpc-lead-wrap:hover .DhakaExSpc-lead-img img,
+.site-front .others-Two-lead:hover .other-Two-lead-img img,
+.site-front .othersTwo-list:hover .othersTwo-list-img img,
+.site-front .others-two-list-two:hover .others-two-list-two-img img,
+.site-front .enMent-list:hover .enMent-list-img img,
+.site-front .enMent-lead:hover .enMent-lead-img img {
+    transform: scale(1.1);
+}
+
+/* SpecialTwo Area */
+.site-front .specialTwo-area {
+    padding: 30px 0;
+}
+
+.site-front .spc-two-list {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.site-front .spc-two-list .Desc .Title {
+    margin-top: 8px;
+}
+
+/* DhakaExSpc Area */
+.site-front .dhaka-express-spc {
+    padding: 30px 0;
+}
+
+.site-front .DhakaExSpc-list {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gray-color);
+}
+
+.site-front .DhakaExSpc-list:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.site-front .DhakaExSpc-lead-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.site-front .DhakaExSpc-lead-img,
+.site-front .other-Two-lead-img {
+    position: relative;
+}
+
+.site-front .DhakaExSpc-lead-img::after,
+.site-front .other-Two-lead-img::after {
+    content: " ";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-image: linear-gradient(180deg, transparent, transparent 50%, #000);
+}
+
+.site-front .DhakaExSpc-lead-wrap .Desc,
+.site-front .others-Two-lead .Desc {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 1;
+    padding: 10px;
+}
+
+.site-front .DhakaExSpc-lead-wrap .Desc .Title,
+.site-front .others-Two-lead .Desc .Title {
+    color: var(--white-color);
+    font-size: 22px;
+    line-height: 30px;
+    margin-bottom: 5px;
+}
+
+/* LatestNews Tabs */
+.site-front .LatestNews .nav-link-tab {
+    font-size: 18px;
+    width: 100%;
+    color: #000;
+    padding: 8px 12px;
+    text-align: center;
+    cursor: pointer;
+    background: #fff;
+}
+
+.site-front .LatestNews .nav-link-tab.active {
+    background-color: var(--primary-color);
+    color: var(--white-color);
+}
+
+.site-front .LatestNewsWrap {
+    border: 1px solid #eee;
+    padding: 10px 0;
+    height: 313px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.site-front .LatestNewsWrap ul li {
+    list-style: none;
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 1px solid #ebebeb;
+}
+
+.site-front .LatestNewsWrap ul li:first-child {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+}
+
+.site-front .LatestNewsWrap ul li:hover .Title {
+    color: var(--accent-color);
+}
+
+.site-front .LastestNewsList {
+    display: flex;
+    align-items: center;
+}
+
+.site-front .LastestNewsList .count {
+    padding: 10px 15px;
+    font-weight: 700;
+}
+
+.site-front .LastestNewsList .Title {
+    font-weight: normal;
+}
+
+.site-front .allnews a {
+    display: block;
+    text-align: center;
+    padding: 5px;
+    color: #fff;
+    background: #555;
+    font-size: 16px;
+}
+
+/* Lifestyle & Others Two */
+.site-front .lifestyle-area,
+.site-front .others-two-area {
+    padding: 30px 0;
+}
+
+.site-front .othersTwo-list {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--gray-color);
+}
+
+.site-front .othersTwo-list:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+    margin-bottom: 0;
+}
+
+.site-front .othersTwo-list .Desc .Title {
+    -webkit-line-clamp: 2;
+}
+
+.site-front .othersTwo-list .Desc .Brief p {
+    -webkit-line-clamp: 2;
+}
+
+/* Entertainment / Dark Section */
+.site-front .entertainment-area {
+    padding: 30px 0;
+    background: var(--bg-color);
+}
+
+.site-front .entertainment-area .section-heading h2 {
+    color: var(--white-color);
+}
+
+.site-front .enMent-list {
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.site-front .enMent-list .Desc .Title {
+    margin-top: 5px;
+    min-height: 50px;
+    color: var(--white-color);
+}
+
+.site-front .enMent-lead {
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.site-front .enMent-lead .Desc .Title {
+    margin: 10px 0 5px 0;
+    font-size: 22px;
+    line-height: 30px;
+    color: var(--white-color);
+}
+
+.site-front .enMent-lead .Desc .Brief p {
+    -webkit-line-clamp: 2;
+    color: #d7d7d7;
+}
+
+/* Video & Photo Gallery Section (.VideoSection / .DVideoTop / .DVideoListItem) */
+.site-front .VideoSection {
+    background: #e3e3e3;
+    padding: 50px 0;
+    margin-top: 30px;
+}
+
+.site-front .DVideoTop {
+    margin-top: 20px;
+    background-color: #fff;
+    position: relative;
+}
+
+.site-front .DVideoTop .Desc {
+    padding: 10px 12px 8px;
+    height: 68px;
+    overflow: hidden;
+}
+
+.site-front .DVideoTop .Title {
+    font-size: 20px;
+    line-height: 30px;
+    color: #000;
+    font-weight: bold;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.site-front .DVideoListItem {
+    margin-top: 20px;
+    background-color: #fff;
+    width: 100%;
+    position: relative;
+}
+
+.site-front .DVideoListItem .Desc {
+    padding: 8px 10px 6px;
+    height: 66px;
+    overflow: hidden;
+}
+
+.site-front .DVideoListItem .Title {
+    font-size: 18px;
+    line-height: 26px;
+    color: #000;
+    font-weight: bold;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.site-front .videoIcon {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 46px;
+    height: 46px;
+    background: #080808bf;
+    border: 1px solid #c5c5c5;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 20px;
+}
+
+.site-front .DVideoListItem .videoIcon {
+    width: 35px;
+    height: 35px;
+    top: 16px;
+    left: 16px;
+    font-size: 15px;
+    background: var(--primary-color);
+    border: none;
+}
+
+/* Footer (.footer-area) */
+.site-front .footer-area {
+    background: #e3e3e3;
+    margin-top: 30px;
+    padding-bottom: 50px;
+}
+
+.site-front .DFooterBg {
+    padding: 25px 0;
+    color: var(--back-color);
+}
+
+.site-front .footer-logo img {
+    width: 270px;
+    margin-bottom: 20px;
+    object-fit: contain;
+}
+
+.site-front .footer-info p {
+    margin-bottom: 8px;
+    color: var(--back-color);
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.site-front .DFooterBottomBg {
+    padding: 15px 0;
+    border-top: 1px solid var(--gray-color);
+}
+
+.site-front .DFooterBottomBg h2 {
+    color: var(--back-color);
+    margin-bottom: 5px;
+    line-height: 1.6;
+    font-size: 16px;
+}
+
+.site-front .DFooterBottomBg p {
+    color: var(--back-color);
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+/* Breaking Ticker (.DScroll) */
+.site-front .DScroll {
+    z-index: 99;
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background: var(--bg-color);
+    color: var(--white-color);
+    font-size: 18px;
+    border-top: 1px solid #434343;
+}
+
+.site-front .DScrollSection {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.site-front .DScrollSection .ScrollHeading {
+    width: 150px;
+    padding: 10px 15px;
+    background: var(--primary-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.site-front .DScrollSection .ScrollHeading p {
+    font-size: 22px;
+    color: var(--white-color);
+    font-weight: bold;
+}
+
+.site-front .DScrollSection .ScrollSubject {
+    width: calc(100% - 150px);
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+}
+
+.site-front .DScrollSection .ScrollSubject a span {
+    padding-right: 40px;
+    display: inline-block;
+    font-size: 18px;
+    color: var(--white-color);
+    font-weight: 400;
+}
+
+.site-front .DScrollSection .ScrollSubject a span:hover {
+    color: var(--primary-color);
+}
+
+.site-front .DScrollSection .SquareIcon {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    margin-right: 6px;
+}
+
+@media (max-width: 767px) {
+    .site-front .DScrollSection .ScrollHeading {
+        width: 100px;
+        padding: 8px 15px;
+    }
+    .site-front .DScrollSection .ScrollHeading p {
+        font-size: 18px;
+    }
+    .site-front .DScrollSection .ScrollSubject {
+        width: calc(100% - 100px);
+    }
+    .site-front .DScrollSection .ScrollSubject a span {
+        font-size: 17px;
+    }
+    .site-front .lead-news-area {
+        padding: 20px 0 30px 0;
+    }
+}

@@ -9,6 +9,7 @@ export const site = reactive({
     menu: [],
     divisions: [],
     breaking: [],
+    ads: { header: [], sidebar: [], content_top: [], content_bottom: [] },
 });
 
 function sync() {
@@ -38,6 +39,7 @@ export async function loadSite() {
         site.menu = data.menu || [];
         site.divisions = data.divisions || [];
         site.breaking = data.breaking || [];
+        site.ads = data.ads || site.ads;
         site.loaded = true;
         sync();
     } catch (e) {

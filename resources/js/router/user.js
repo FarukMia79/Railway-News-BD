@@ -10,7 +10,7 @@ export default [
         path: '/',
         component: UserLayout,
         children: [
-            { path: '', name: 'home', component: index },
+            { path: '', name: 'home', meta: { fullWidth: true }, component: index },
             { path: 'news/:slug', name: 'newsDetails', component: NewsDetails },
             { path: 'category/:slug', name: 'newsCategory', component: NewsCategory },
             { path: 'division/:slug', name: 'newsDivision', component: NewsCategory },

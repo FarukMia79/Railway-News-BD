@@ -48,6 +48,7 @@ class SiteController extends Controller
             'menu'      => $menu,
             'divisions' => $divisions,
             'breaking'  => $breaking,
+            'ads'       => $this->ads(),
         ]);
     }
 
@@ -62,7 +63,7 @@ class SiteController extends Controller
             $slider = $this->published()->latest()->limit(5)->get();
         }
 
-        $latest  = $this->published()->latest()->limit(10)->get();
+        $latest  = $this->published()->latest()->limit(20)->get();
         $popular = $this->published()->orderByDesc('views')->limit(10)->get();
 
         $featured = $this->published()->where('is_breaking', true)->latest()->first() ?? $latest->first();
@@ -71,7 +72,7 @@ class SiteController extends Controller
         $sections = [];
         $categories = Category::where('status', 'active')->orderBy('id')->get(['id', 'name', 'slug']);
         foreach ($categories as $c) {
-            $items = $this->published()->where('category_id', $c->id)->latest()->limit(8)->get();
+            $items = $this->published()->where('category_id', $c->id)->latest()->limit(9)->get();
             if ($items->isEmpty()) {
                 continue;
             }

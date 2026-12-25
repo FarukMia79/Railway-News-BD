@@ -1,135 +1,312 @@
 <template>
-    <nav class="flex flex-col">
-        <!-- top bar -->
-        <div class="flex flex-col md:flex-row justify-between bg-[#faf6f6] items-center border-b border-[#bec9d2] p-1 gap-2">
-            <button class="bg-secondary text-white font-medium text-base md:text-lg cursor-pointer py-2 px-5 w-full md:w-auto">English Version</button>
-            <div class="text-sm md:text-lg text-center">
-                <p>{{ now }}</p>
-            </div>
-            <div class="flex gap-2 items-center">
-                <a v-for="s in socials" :key="s.icon" :href="s.url" target="_blank" rel="noopener"
-                    class="bg-secondary flex justify-center items-center rounded-full w-9 h-9">
-                    <i :class="s.icon" class="text-white cursor-pointer"></i>
-                </a>
-            </div>
-        </div>
-
-        <!-- logo + banner -->
-        <div class="flex flex-col md:flex-row justify-between py-6 items-center gap-6 md:gap-10">
-            <div class="w-full md:w-1/3 cursor-pointer">
-                <router-link :to="{ name: 'home' }">
-                    <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="mx-auto md:mx-0 max-h-28 md:max-h-36 w-auto object-contain">
+    <!-- Desktop Offcanvas Left Menu -->
+    <div v-if="offcanvasOpen" class="fixed inset-0 z-[100] flex">
+        <div class="fixed inset-0 bg-black/40 transition-opacity" @click="offcanvasOpen = false"></div>
+        <aside class="relative z-10 w-[300px] max-w-[85vw] bg-white h-full shadow-2xl flex flex-col overflow-y-auto">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+                <router-link :to="{ name: 'home' }" @click="offcanvasOpen = false">
+                    <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="h-10 w-auto object-contain">
                 </router-link>
+                <button type="button" @click="offcanvasOpen = false" class="text-gray-500 hover:text-accent text-xl cursor-pointer" aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-            <div class="w-full md:w-2/3 hidden md:block">
-                <img src="../../../../public/uploads/bannar/bannar.jpeg" class="w-full">
+            <div class="px-5 py-4">
+                <ul class="space-y-1">
+                    <li>
+                        <router-link :to="{ name: 'home' }" @click="offcanvasOpen = false"
+                            class="block py-1.5 text-[18px] text-[#222] hover:text-accent transition-colors">প্রচ্ছদ</router-link>
+                    </li>
+                    <li v-for="c in site.menu" :key="'oc-' + c.id">
+                        <router-link :to="categoryLink(c)" @click="offcanvasOpen = false"
+                            class="block py-1.5 text-[18px] text-[#222] hover:text-accent transition-colors">{{ c.name }}</router-link>
+                    </li>
+                    <li v-for="d in site.divisions" :key="'ocd-' + d.id">
+                        <router-link :to="{ name: 'newsDivision', params: { slug: d.slug || String(d.id) } }" @click="offcanvasOpen = false"
+                            class="block py-1.5 text-[18px] text-[#222] hover:text-accent transition-colors">{{ d.name }} বিভাগ</router-link>
+                    </li>
+                </ul>
             </div>
-        </div>
+        </aside>
+    </div>
 
-        <!-- breaking ticker + search -->
-        <div class="flex flex-col md:flex-row justify-between items-stretch mb-4 gap-2">
-            <div class="flex flex-1 w-full text-lg">
-                <button class="bg-secondary text-white py-2 px-4 whitespace-nowrap">শিরোনাম :</button>
-                <div class="flex-1 flex items-center bg-[#f1f7fb] px-2 overflow-hidden border-y border-r border-[#bec9d2] lg:border-none">
-                    <marquee v-if="site.breaking.length">
-                        <template v-for="b in site.breaking" :key="b.id">
-                            <i class="fa fa-square text-primary-dark"></i><router-link :to="newsLink(b)" class="cursor-pointer px-1 hover:text-accent">{{ b.title }}</router-link>
-                        </template>
-                    </marquee>
-                    <marquee v-else>
-                        <i class="fa fa-square text-primary-dark"></i><a href="#" class="cursor-pointer px-1">{{ site.settings?.tagline || 'সর্বশেষ খবরের জন্য আমাদের সাথেই থাকুন' }}</a>
-                    </marquee>
+    <!-- Desktop Header -->
+    <header class="header-area hidden lg:block bg-white">
+        <!-- Header Top -->
+        <div class="header-top">
+            <div class="rn-container grid grid-cols-12 items-center">
+                <div class="col-span-4 flex items-center justify-start">
+                    <div class="dataATime">
+                        <p>ঢাকা, {{ dateText }}</p>
+                        <p>{{ banglaCalText }}</p>
+                    </div>
+                </div>
+
+                <div class="col-span-4 flex justify-center">
+                    <router-link :to="{ name: 'home' }" class="logo">
+                        <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name">
+                    </router-link>
+                </div>
+
+                <div class="col-span-4 flex items-center justify-end">
+                    <div class="flex items-center gap-3">
+                        <div class="HeaderTopSocialIcon">
+                            <a v-for="s in socials" :key="s.icon" :href="s.url" target="_blank" rel="noopener" :title="s.name">
+                                <i :class="s.icon" :style="{ background: s.color }"></i>
+                            </a>
+                        </div>
+
+                        <div class="relative">
+                            <button type="button" @click="toggleDesktopSearch"
+                                class="px-3 py-0.5 text-primary text-[16px] font-semibold cursor-pointer" title="খুঁজুন">
+                                <i class="fas fa-search"></i>
+                            </button>
+
+                            <div v-if="showDesktopSearch"
+                                class="absolute right-0 top-[34px] w-[300px] z-50 bg-white shadow-lg border border-gray-200 p-1.5">
+                                <form @submit.prevent="search" class="flex items-center">
+                                    <button type="button" @click="showDesktopSearch = false"
+                                        class="mr-2 text-primary text-[18px] cursor-pointer" title="বন্ধ করুন">
+                                        <i class="far fa-times-circle"></i>
+                                    </button>
+                                    <input ref="desktopBox" v-model.trim="term" type="text" placeholder="লিখুন..."
+                                        class="flex-1 min-w-0 border border-primary px-2.5 py-1.5 text-[15px] focus:outline-none">
+                                    <button type="submit"
+                                        class="bg-primary text-white px-3 py-1.5 text-[15px] cursor-pointer shrink-0">খুঁজুন</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="flex w-full md:w-auto text-lg">
-                <input v-model.trim="term" @keyup.enter="search" type="search" placeholder="এখানে লিখুন.."
-                    class="flex-1 md:w-64 border border-[#bec9d2] focus:outline-none focus:ring-1 focus:ring-highlight py-2 px-2">
-                <button @click="search" class="bg-highlight text-white hover:bg-secondary transition py-2 px-6 cursor-pointer">খুজুন</button>
+        </div>
+
+        <!-- Desktop Main Menu -->
+        <div v-if="isSticky" class="h-[48px]"></div>
+        <div :class="isSticky ? 'sticky-menu' : 'main-menu'">
+            <div class="rn-container">
+                <nav class="flex items-center justify-center">
+                    <router-link v-if="isSticky" :to="{ name: 'home' }" class="logo shrink-0 mr-4 py-0.5">
+                        <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name"
+                            class="drop-shadow-sm">
+                    </router-link>
+
+                    <ul class="flex flex-nowrap items-center justify-center text-white whitespace-nowrap">
+                        <li>
+                            <button type="button" @click="offcanvasOpen = true" class="nav-link-rn cursor-pointer" aria-label="Menu">
+                                <i class="fa-solid fa-bars"></i>
+                            </button>
+                        </li>
+                        <li>
+                            <router-link :to="{ name: 'home' }" class="nav-link-rn">প্রচ্ছদ</router-link>
+                        </li>
+                        <li v-for="c in mainMenu" :key="c.id" class="group relative">
+                            <router-link :to="categoryLink(c)" class="nav-link-rn">{{ c.name }}</router-link>
+                            <ul v-if="c.sub_categories?.length"
+                                class="hidden group-hover:block absolute left-0 top-full z-40 min-w-[160px] bg-primary text-white shadow-lg">
+                                <li v-for="s in c.sub_categories" :key="s.id" class="border-b border-white/20 last:border-b-0">
+                                    <router-link :to="categoryLink(c)"
+                                        class="block px-3.5 py-2 text-[15px] hover:bg-primary-dark whitespace-nowrap transition-colors">
+                                        {{ s.name }}
+                                    </router-link>
+                                </li>
+                            </ul>
+                        </li>
+                        <li v-if="moreMenu.length || site.divisions.length" class="group relative">
+                            <span class="nav-link-rn cursor-pointer">
+                                অন্যান্য <i class="fa-solid fa-caret-down text-[11px] ml-0.5"></i>
+                            </span>
+                            <ul class="hidden group-hover:block absolute right-0 xl:left-0 xl:right-auto top-full z-40 min-w-[165px] bg-primary text-white shadow-lg">
+                                <li v-for="c in moreMenu" :key="'m-' + c.id" class="border-b border-white/20">
+                                    <router-link :to="categoryLink(c)"
+                                        class="block px-3.5 py-2 text-[15px] hover:bg-primary-dark whitespace-nowrap transition-colors">
+                                        {{ c.name }}
+                                    </router-link>
+                                </li>
+                                <li v-for="d in site.divisions" :key="'d-' + d.id" class="border-b border-white/20 last:border-b-0">
+                                    <router-link :to="{ name: 'newsDivision', params: { slug: d.slug || String(d.id) } }"
+                                        class="block px-3.5 py-2 text-[15px] hover:bg-primary-dark whitespace-nowrap transition-colors">
+                                        {{ d.name }} বিভাগ
+                                    </router-link>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navbar -->
+    <div class="lg:hidden">
+        <div class="h-[58px]"></div>
+        <div class="fixed top-0 left-0 right-0 z-40 bg-white px-5 border-b border-[#434343] shadow-[0_0_10px_0_rgba(0,0,0,0.1)]">
+            <div class="flex items-center justify-between py-2">
+                <button type="button" @click="mobileMenuOpen = true" class="text-primary text-[20px] cursor-pointer" aria-label="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <router-link :to="{ name: 'home' }">
+                    <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="w-[185px] max-h-10 object-contain">
+                </router-link>
+                <button type="button" @click="toggleMobileSearch" class="text-primary text-[18px] cursor-pointer" aria-label="Search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
             </div>
         </div>
 
-        <!-- main menu (dynamic: categories + divisions from the admin panel) -->
-        <div class="mb-4 text-lg">
-            <ul class="flex flex-wrap items-center bg-primary w-full">
-                <li class="text-white bg-highlight border-r border-primary-dark py-2 px-4">
-                    <router-link :to="{ name: 'home' }">প্রচ্ছদ</router-link>
-                </li>
-
-                <li v-for="c in mainMenu" :key="c.id" class="group text-white hover:bg-primary-dark border-r border-primary-dark relative py-2 px-4">
-                    <router-link :to="categoryLink(c)">{{ c.name }}</router-link>
-                    <template v-if="c.sub_categories?.length">
-                        <i class="fa-solid fa-angle-down ml-1"></i>
-                        <ul class="absolute invisible group-hover:visible w-44 z-10 left-0 top-full bg-primary shadow-lg">
-                            <li v-for="s in c.sub_categories" :key="s.id"
-                                class="text-white hover:bg-[#DCDCDC] hover:text-black border-b border-r border-primary-dark">
-                                <router-link :to="categoryLink(c)" class="block py-2 px-4">{{ s.name }}</router-link>
-                            </li>
-                        </ul>
-                    </template>
-                </li>
-
-                <li v-if="site.divisions.length" class="group text-white hover:bg-primary-dark border-r border-primary-dark relative py-2 px-4">
-                    সারাদেশে <i class="fa-solid fa-angle-down"></i>
-                    <ul class="absolute invisible group-hover:visible w-44 z-10 left-0 top-full bg-primary shadow-lg">
-                        <li v-for="d in site.divisions" :key="d.id"
-                            class="text-white hover:bg-[#DCDCDC] hover:text-black border-b border-r border-primary-dark">
-                            <router-link :to="divisionLink(d)" class="block py-2 px-4">{{ d.name }} বিভাগ</router-link>
+        <!-- Mobile Slide-in Menu -->
+        <div v-if="mobileMenuOpen" class="fixed inset-0 z-[100]">
+            <div class="fixed inset-0 bg-black/60" @click="mobileMenuOpen = false"></div>
+            <div class="fixed top-0 right-0 w-[320px] max-w-[85vw] h-full bg-white z-10 overflow-y-auto shadow-2xl">
+                <div class="p-5 flex items-center justify-between border-b border-gray-100">
+                    <router-link :to="{ name: 'home' }" @click="mobileMenuOpen = false">
+                        <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="w-[180px] object-contain">
+                    </router-link>
+                    <button type="button" @click="mobileMenuOpen = false" class="w-10 h-10 text-[#222] hover:text-accent text-[18px] cursor-pointer">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="pt-2">
+                    <ul>
+                        <li>
+                            <router-link :to="{ name: 'home' }" @click="mobileMenuOpen = false"
+                                class="block px-5 py-2.5 text-[16px] font-medium text-[#222] hover:text-accent border-b border-gray-100">প্রচ্ছদ</router-link>
+                        </li>
+                        <li v-for="c in site.menu" :key="'mb-' + c.id">
+                            <router-link :to="categoryLink(c)" @click="mobileMenuOpen = false"
+                                class="block px-5 py-2.5 text-[16px] font-medium text-[#222] hover:text-accent border-b border-gray-100">{{ c.name }}</router-link>
+                        </li>
+                        <li v-for="d in site.divisions" :key="'mbd-' + d.id">
+                            <router-link :to="{ name: 'newsDivision', params: { slug: d.slug || String(d.id) } }" @click="mobileMenuOpen = false"
+                                class="block px-5 py-2.5 text-[16px] font-medium text-[#222] hover:text-accent border-b border-gray-100">{{ d.name }} বিভাগ</router-link>
                         </li>
                     </ul>
-                </li>
-
-                <li v-if="moreMenu.length" class="group relative text-white hover:bg-primary-dark border-r border-primary-dark py-2 px-4">
-                    অন্যান্য <i class="fa-solid fa-angle-down"></i>
-                    <ul class="absolute invisible group-hover:visible z-10 w-44 left-0 top-full bg-primary shadow-lg">
-                        <li v-for="c in moreMenu" :key="c.id"
-                            class="text-white hover:bg-[#DCDCDC] hover:text-black border-b border-r border-primary-dark">
-                            <router-link :to="categoryLink(c)" class="block py-2 px-4">{{ c.name }}</router-link>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
+                </div>
+                <div v-if="socials.length" class="p-5 flex justify-center gap-2">
+                    <a v-for="s in socials" :key="'ms-' + s.icon" :href="s.url" target="_blank" rel="noopener"
+                        class="w-9 h-9 rounded text-[#222] border border-gray-200 flex items-center justify-center hover:bg-primary hover:text-white hover:border-primary transition">
+                        <i :class="s.icon"></i>
+                    </a>
+                </div>
+            </div>
         </div>
-    </nav>
+
+        <!-- Mobile Fullscreen Search Overlay -->
+        <div v-if="showMobileSearch" class="fixed inset-0 z-[110] bg-[rgba(50,33,58,0.92)] flex items-center justify-center px-5">
+            <button type="button" @click="showMobileSearch = false"
+                class="absolute top-6 right-6 w-10 h-10 rounded-full bg-primary text-white text-lg font-bold flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <form @submit.prevent="search" class="w-full max-w-xl relative flex">
+                <input ref="mobileBox" v-model.trim="term" type="text" placeholder="লিখুন..."
+                    class="w-full h-[50px] bg-white px-4 text-[18px] border-b-2 border-[#999] focus:border-primary focus:outline-none">
+                <button type="submit" class="bg-primary text-white px-6 text-[16px] cursor-pointer shrink-0">খুঁজুন</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Header Leaderboard Ad -->
+    <AdBanner v-if="headerAds.length" :ads="headerAds" wrap="rn-container my-3 flex items-center justify-center" />
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
+import { computed, ref, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import defaultLogo from '../../../../public/uploads/logo/logo.png';
+import AdBanner from '../components/AdBanner.vue';
 import { site } from '../../Helpers/Site';
 import { bn } from '../../Helpers/Format';
-import { newsLink, categoryLink, divisionLink } from '../../Helpers/Links';
+import { categoryLink } from '../../Helpers/Links';
 
 const router = useRouter();
 const term = ref('');
-function search() {
-    if (term.value) router.push({ name: 'newsSearch', query: { q: term.value } });
+const showDesktopSearch = ref(false);
+const showMobileSearch = ref(false);
+const offcanvasOpen = ref(false);
+const mobileMenuOpen = ref(false);
+const desktopBox = ref(null);
+const mobileBox = ref(null);
+
+function toggleDesktopSearch() {
+    showDesktopSearch.value = !showDesktopSearch.value;
+    if (showDesktopSearch.value) nextTick(() => desktopBox.value?.focus());
 }
 
-const MAX_VISIBLE = 8;
+function toggleMobileSearch() {
+    showMobileSearch.value = !showMobileSearch.value;
+    if (showMobileSearch.value) nextTick(() => mobileBox.value?.focus());
+}
 
+function search() {
+    if (!term.value) return;
+    router.push({ name: 'newsSearch', query: { q: term.value } });
+    showDesktopSearch.value = false;
+    showMobileSearch.value = false;
+}
+
+const MAX_VISIBLE = 6;
 const mainMenu = computed(() => site.menu.slice(0, MAX_VISIBLE));
 const moreMenu = computed(() => site.menu.slice(MAX_VISIBLE));
+const headerAds = computed(() => site.ads?.header || []);
 
 const socials = computed(() => {
     const s = site.settings?.social || {};
-    const list = [
-        { url: s.facebook, icon: 'fa-brands fa-facebook-f' },
-        { url: s.twitter, icon: 'fa-brands fa-x-twitter' },
-        { url: s.youtube, icon: 'fa-brands fa-youtube' },
-        { url: s.instagram, icon: 'fa-brands fa-instagram' },
+    return [
+        { url: s.facebook, icon: 'fa-brands fa-facebook-f', color: '#4267B2', name: 'Facebook' },
+        { url: s.youtube, icon: 'fa-brands fa-youtube', color: '#FF0000', name: 'YouTube' },
+        { url: s.whatsapp, icon: 'fa-brands fa-whatsapp', color: '#25D366', name: 'WhatsApp' },
+        { url: s.twitter, icon: 'fa-brands fa-x-twitter', color: '#14171A', name: 'X' },
+        { url: s.instagram, icon: 'fa-brands fa-instagram', color: '#C13584', name: 'Instagram' },
+        { url: s.tiktok, icon: 'fa-brands fa-tiktok', color: '#080808', name: 'TikTok' },
     ].filter((i) => i.url);
-    return list.length ? list : [{ url: '#', icon: 'fa-brands fa-facebook-f' }, { url: '#', icon: 'fa-brands fa-x-twitter' }];
 });
 
-const now = ref('');
+const dateText = ref('');
+const banglaCalText = ref('');
 let timer;
+
+function toBanglaCalendar(d) {
+    const gYear = d.getFullYear();
+    const isLeap = (gYear % 4 === 0 && gYear % 100 !== 0) || gYear % 400 === 0;
+    const months = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'];
+    const daysInMonth = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, isLeap ? 30 : 29, 30];
+
+    const start = new Date(gYear, 3, 14);
+    let bYear = gYear - 593;
+    let diff = Math.floor((new Date(gYear, d.getMonth(), d.getDate()) - start) / 86400000);
+    if (diff < 0) {
+        bYear -= 1;
+        const prevLeap = ((gYear - 1) % 4 === 0 && (gYear - 1) % 100 !== 0) || (gYear - 1) % 400 === 0;
+        const prevStart = new Date(gYear - 1, 3, 14);
+        daysInMonth[10] = prevLeap ? 30 : 29;
+        diff = Math.floor((new Date(gYear, d.getMonth(), d.getDate()) - prevStart) / 86400000);
+    }
+
+    let m = 0;
+    while (m < 11 && diff >= daysInMonth[m]) {
+        diff -= daysInMonth[m];
+        m++;
+    }
+    return `${bn(diff + 1)} ${months[m]} ${bn(bYear)}`;
+}
+
 function tick() {
     const d = new Date();
-    const date = d.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const time = bn(d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
-    now.value = `${date}, ${time}`;
+    dateText.value = d.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    banglaCalText.value = toBanglaCalendar(d);
 }
-onMounted(() => { tick(); timer = setInterval(tick, 30000); });
-onBeforeUnmount(() => clearInterval(timer));
+
+const isSticky = ref(false);
+const onScroll = () => { isSticky.value = window.scrollY > 120; };
+
+onMounted(() => {
+    tick();
+    timer = setInterval(tick, 60000);
+    window.addEventListener('scroll', onScroll, { passive: true });
+});
+
+onBeforeUnmount(() => {
+    clearInterval(timer);
+    window.removeEventListener('scroll', onScroll);
+});
 </script>

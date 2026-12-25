@@ -1,10 +1,11 @@
 <template>
-    <div class="flex w-full items-stretch text-xl border-b-2 border-accent" :class="mb">
-        <component :is="to ? 'router-link' : 'div'" :to="to"
-            class="whitespace-nowrap bg-accent text-white p-2 flex items-center">
-            <i class="fa-solid fa-bars pr-2"></i>{{ title }}
+    <div class="section-heading">
+        <component :is="to ? 'router-link' : 'div'" :to="to">
+            <h2>
+                <i class="fa-solid fa-train-subway"></i>
+                {{ title }}
+            </h2>
         </component>
-        <div class="flex-1 bg-accent-soft"></div>
     </div>
 </template>
 
@@ -12,6 +13,6 @@
 defineProps({
     title: { type: String, required: true },
     to: { type: [Object, String], default: null },
-    mb: { type: String, default: 'mb-2' },
+    dark: { type: Boolean, default: false },
 });
 </script>
