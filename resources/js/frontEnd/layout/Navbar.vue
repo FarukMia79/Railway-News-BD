@@ -4,8 +4,9 @@
         <div class="fixed inset-0 bg-black/40 transition-opacity" @click="offcanvasOpen = false"></div>
         <aside class="relative z-10 w-[300px] max-w-[85vw] bg-white h-full shadow-2xl flex flex-col overflow-y-auto">
             <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
-                <router-link :to="{ name: 'home' }" @click="offcanvasOpen = false">
-                    <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="h-10 w-auto object-contain">
+                <router-link :to="{ name: 'home' }" @click="offcanvasOpen = false" class="flex items-center gap-2.5 min-w-0">
+                    <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="h-10 w-auto object-contain shrink-0">
+                    <span v-if="showSiteName" class="text-[20px] font-bold text-primary leading-tight truncate">{{ site.settings?.site_name }}</span>
                 </router-link>
                 <button type="button" @click="offcanvasOpen = false" class="text-gray-500 hover:text-accent text-xl cursor-pointer" aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
@@ -34,21 +35,25 @@
     <header class="header-area hidden lg:block bg-white">
         <!-- Header Top -->
         <div class="header-top">
-            <div class="rn-container grid grid-cols-12 items-center">
-                <div class="col-span-4 flex items-center justify-start">
+            <div class="rn-container grid grid-cols-12 items-center gap-2">
+                <div class="col-span-3 flex items-center justify-start">
                     <div class="dataATime">
                         <p>ঢাকা, {{ dateText }}</p>
                         <p>{{ banglaCalText }}</p>
                     </div>
                 </div>
 
-                <div class="col-span-4 flex justify-center">
-                    <router-link :to="{ name: 'home' }" class="logo">
+                <div class="col-span-6 flex justify-center">
+                    <router-link :to="{ name: 'home' }" :class="showSiteName ? 'brand-with-name' : 'logo'">
                         <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name">
+                        <div v-if="showSiteName" class="brand-text">
+                            <span class="brand-title">{{ site.settings?.site_name }}</span>
+                            <span v-if="site.settings?.tagline" class="brand-tagline">{{ site.settings?.tagline }}</span>
+                        </div>
                     </router-link>
                 </div>
 
-                <div class="col-span-4 flex items-center justify-end">
+                <div class="col-span-3 flex items-center justify-end">
                     <div class="flex items-center gap-3">
                         <div class="HeaderTopSocialIcon">
                             <a v-for="s in socials" :key="s.icon" :href="s.url" target="_blank" rel="noopener" :title="s.name">
@@ -101,7 +106,9 @@
                             <router-link :to="{ name: 'home' }" class="nav-link-rn">প্রচ্ছদ</router-link>
                         </li>
                         <li v-for="c in mainMenu" :key="c.id" class="group relative">
-                            <router-link :to="categoryLink(c)" class="nav-link-rn">{{ c.name }}</router-link>
+                            <router-link :to="categoryLink(c)" class="nav-link-rn">
+                                {{ c.name }}<i v-if="c.sub_categories?.length" class="fa-solid fa-caret-down text-[11px] ml-1"></i>
+                            </router-link>
                             <ul v-if="c.sub_categories?.length"
                                 class="hidden group-hover:block absolute left-0 top-full z-40 min-w-[160px] bg-primary text-white shadow-lg">
                                 <li v-for="s in c.sub_categories" :key="s.id" class="border-b border-white/20 last:border-b-0">
@@ -145,8 +152,12 @@
                 <button type="button" @click="mobileMenuOpen = true" class="text-primary text-[20px] cursor-pointer" aria-label="Menu">
                     <i class="fas fa-bars"></i>
                 </button>
-                <router-link :to="{ name: 'home' }">
-                    <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="w-[185px] max-h-10 object-contain">
+                <router-link :to="{ name: 'home' }" class="flex items-center gap-2 min-w-0 max-w-[75%]">
+                    <template v-if="showSiteName">
+                        <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="h-9 w-auto object-contain shrink-0">
+                        <span class="text-[20px] font-bold text-primary leading-tight truncate">{{ site.settings?.site_name }}</span>
+                    </template>
+                    <img v-else :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="w-[185px] max-h-10 object-contain">
                 </router-link>
                 <button type="button" @click="toggleMobileSearch" class="text-primary text-[18px] cursor-pointer" aria-label="Search">
                     <i class="fa-solid fa-magnifying-glass"></i>
@@ -159,8 +170,12 @@
             <div class="fixed inset-0 bg-black/60" @click="mobileMenuOpen = false"></div>
             <div class="fixed top-0 right-0 w-[320px] max-w-[85vw] h-full bg-white z-10 overflow-y-auto shadow-2xl">
                 <div class="p-5 flex items-center justify-between border-b border-gray-100">
-                    <router-link :to="{ name: 'home' }" @click="mobileMenuOpen = false">
-                        <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="w-[180px] object-contain">
+                    <router-link :to="{ name: 'home' }" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 min-w-0">
+                        <template v-if="showSiteName">
+                            <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="h-10 w-auto object-contain shrink-0">
+                            <span class="text-[20px] font-bold text-primary leading-tight truncate">{{ site.settings?.site_name }}</span>
+                        </template>
+                        <img v-else :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name" class="w-[180px] object-contain">
                     </router-link>
                     <button type="button" @click="mobileMenuOpen = false" class="w-10 h-10 text-[#222] hover:text-accent text-[18px] cursor-pointer">
                         <i class="fas fa-times"></i>
@@ -248,6 +263,11 @@ const MAX_VISIBLE = 6;
 const mainMenu = computed(() => site.menu.slice(0, MAX_VISIBLE));
 const moreMenu = computed(() => site.menu.slice(MAX_VISIBLE));
 const headerAds = computed(() => site.ads?.header || []);
+const showSiteName = computed(() => {
+    const s = site.settings;
+    if (!s?.site_name) return false;
+    return s.show_site_name_with_logo !== false;
+});
 
 const socials = computed(() => {
     const s = site.settings?.social || {};

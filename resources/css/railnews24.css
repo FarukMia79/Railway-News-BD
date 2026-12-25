@@ -99,6 +99,56 @@
     object-fit: contain;
 }
 
+.site-front .brand-with-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    max-width: 100%;
+    text-decoration: none;
+}
+
+.site-front .brand-with-name img {
+    height: 108px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.site-front .brand-with-name .brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+
+.site-front .brand-with-name .brand-title {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.12;
+    color: var(--primary-color);
+    white-space: nowrap;
+}
+
+.site-front .brand-with-name .brand-tagline {
+    font-size: 18px;
+    line-height: 1.3;
+    color: #555;
+    margin-top: 3px;
+}
+
+@media (max-width: 1200px) {
+    .site-front .brand-with-name img {
+        height: 86px;
+    }
+    .site-front .brand-with-name .brand-title {
+        font-size: 38px;
+    }
+    .site-front .brand-with-name .brand-tagline {
+        font-size: 15px;
+    }
+}
+
 .site-front .HeaderTopSocialIcon {
     display: flex;
     gap: 9px;

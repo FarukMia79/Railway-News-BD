@@ -38,6 +38,16 @@
                             <label class="lbl">ফুটার কপিরাইট লেখা</label>
                             <input v-model="form.footer_text" type="text" class="inp">
                         </div>
+                        <div class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5">
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">লোগোর পাশে সাইটের নাম দেখান</p>
+                                <p class="text-xs text-slate-500 mt-0.5">বন্ধ করলে হেডারে শুধু লোগো দেখা যাবে, সাইটের নাম লুকানো থাকবে।</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                <input v-model="form.show_site_name_with_logo" type="checkbox" class="sr-only peer">
+                                <div class="w-12 h-6 bg-slate-300 rounded-full peer peer-checked:bg-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-6"></div>
+                            </label>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
@@ -151,7 +161,7 @@ const socials = [
     { key: 'instagram_url', label: 'Instagram', icon: 'fa-brands fa-instagram text-pink-600' },
 ];
 
-const form = reactive({ maintenance_mode: false });
+const form = reactive({ maintenance_mode: false, show_site_name_with_logo: true });
 KEYS.forEach((k) => (form[k] = ''));
 
 const loading = ref(true);
@@ -170,6 +180,7 @@ onMounted(async () => {
         const { data } = await window.axios.get('/api/settings');
         KEYS.forEach((k) => (form[k] = data.data[k] ?? ''));
         form.maintenance_mode = !!data.data.maintenance_mode;
+        form.show_site_name_with_logo = data.data.show_site_name_with_logo !== false;
         logoPreview.value = data.data.logo_url;
         faviconPreview.value = data.data.favicon_url;
     } catch (e) {
@@ -206,6 +217,7 @@ async function save() {
     const fd = new FormData();
     KEYS.forEach((k) => fd.append(k, form[k] ?? ''));
     fd.append('maintenance_mode', form.maintenance_mode ? '1' : '0');
+    fd.append('show_site_name_with_logo', form.show_site_name_with_logo ? '1' : '0');
     if (files.logo) fd.append('logo', files.logo);
     if (files.favicon) fd.append('favicon', files.favicon);
     if (remove.logo) fd.append('remove_logo', '1');

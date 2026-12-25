@@ -15,8 +15,8 @@
     <div v-else class="site-front bg-white min-h-screen text-[#111]">
         <Navbar />
 
-        <!-- home page controls its own full-width bands, inner pages get a centered container -->
-        <main :class="$route.meta.fullWidth ? '' : 'max-w-[1280px] mx-auto px-4 py-6'">
+        <!-- home page controls its own full-width bands, inner pages match rn-container -->
+        <main :class="$route.meta.fullWidth ? '' : 'rn-container py-6'">
             <router-view :key="$route.fullPath" />
         </main>
 

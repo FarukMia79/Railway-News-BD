@@ -22,6 +22,7 @@ class Setting extends Model
         'site_tagline'       => ['রেলওয়ের খবর, সবার আগে আপনার কাছে', 'general'],
         'editor_name'        => ['পাভেল', 'general'],
         'logo'               => [null, 'general'],
+        'show_site_name_with_logo' => ['1', 'general'],
         'favicon'            => [null, 'general'],
         'footer_text'        => ['© ২০২৬ রেলওয়ে নিউজ বিডি। সর্বস্বত্ব সংরক্ষিত।', 'general'],
         'maintenance_mode'   => ['0', 'general'],
@@ -124,6 +125,7 @@ class Setting extends Model
             'tagline'     => $s['site_tagline'],
             'editor_name' => $s['editor_name'],
             'logo_url'    => static::assetUrl($s['logo']),
+            'show_site_name_with_logo' => $s['show_site_name_with_logo'] === '1',
             'favicon_url' => static::assetUrl($s['favicon']),
             'footer_text' => $s['footer_text'],
             'maintenance_mode' => $s['maintenance_mode'] === '1',
@@ -165,6 +167,7 @@ class Setting extends Model
         $s['logo_url']       = static::assetUrl($s['logo']);
         $s['favicon_url']    = static::assetUrl($s['favicon']);
         $s['seo_og_image_url'] = static::assetUrl($s['seo_og_image']);
+        $s['show_site_name_with_logo'] = $s['show_site_name_with_logo'] === '1';
         $s['maintenance_mode'] = $s['maintenance_mode'] === '1';
         return $s;
     }

@@ -64,11 +64,15 @@ class SettingController extends Controller
 
         $data = collect($request->only(array_keys(Setting::DEFAULTS)))
             ->except(self::FILE_KEYS)
-            ->except('maintenance_mode')
+            ->except(['maintenance_mode', 'show_site_name_with_logo'])
             ->all();
 
         if ($request->has('maintenance_mode')) {
             $data['maintenance_mode'] = $request->boolean('maintenance_mode') ? '1' : '0';
+        }
+
+        if ($request->has('show_site_name_with_logo')) {
+            $data['show_site_name_with_logo'] = $request->boolean('show_site_name_with_logo') ? '1' : '0';
         }
 
         // Google Search Console: accept the full <meta> tag or just the code
