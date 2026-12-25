@@ -40,7 +40,7 @@
                         </div>
                         <ul v-else class="max-h-80 overflow-y-auto divide-y divide-slate-50">
                             <li v-for="n in admin.items" :key="n.type + n.id">
-                                <router-link :to="n.type === 'comment' ? '/admin/comments' : `/admin/messages/${n.id}/show`"
+                                <router-link :to="n.type === 'comment' ? `/admin/comments?open=${n.id}` : `/admin/messages/${n.id}/show`"
                                     @click="open = ''" class="flex gap-3 px-4 py-3 hover:bg-slate-50 transition">
                                     <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
                                         :class="n.type === 'comment' ? 'bg-blue-100 text-blue-600' : 'bg-fuchsia-100 text-fuchsia-600'">

@@ -12,7 +12,12 @@ class Comment extends Model
         'email',
         'body',
         'status',
+        'is_read',
         'ip_address',
+    ];
+
+    protected $casts = [
+        'is_read' => 'boolean',
     ];
 
     public function news()

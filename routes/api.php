@@ -119,6 +119,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // comment moderation
         Route::get('comments', [CommentController::class, 'index']);
+        Route::get('comments/{comment}', [CommentController::class, 'show']);
         Route::post('comments/bulk', [CommentController::class, 'bulk']);
         Route::put('comments/{comment}/status', [CommentController::class, 'updateStatus']);
         Route::delete('comments/{comment}', [CommentController::class, 'destroy']);

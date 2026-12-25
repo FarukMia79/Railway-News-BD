@@ -31,6 +31,10 @@
                             <input v-model="form.site_tagline" type="text" class="inp">
                         </div>
                         <div>
+                            <label class="lbl">সম্পাদক ও প্রকাশক</label>
+                            <input v-model="form.editor_name" type="text" class="inp" placeholder="যেমন: পাভেল">
+                        </div>
+                        <div>
                             <label class="lbl">ফুটার কপিরাইট লেখা</label>
                             <input v-model="form.footer_text" type="text" class="inp">
                         </div>
@@ -137,7 +141,7 @@
 import { ref, reactive, onMounted } from 'vue';
 import { loadSite } from '../../../../Helpers/Site';
 
-const KEYS = ['site_name', 'site_tagline', 'footer_text', 'contact_email', 'contact_phone', 'contact_address',
+const KEYS = ['site_name', 'site_tagline', 'editor_name', 'footer_text', 'contact_email', 'contact_phone', 'contact_address',
     'facebook_url', 'youtube_url', 'twitter_url', 'instagram_url'];
 
 const socials = [

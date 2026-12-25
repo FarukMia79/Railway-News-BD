@@ -20,6 +20,7 @@ class Setting extends Model
         // identity
         'site_name'          => ['রেলওয়ে নিউজ বিডি', 'general'],
         'site_tagline'       => ['রেলওয়ের খবর, সবার আগে আপনার কাছে', 'general'],
+        'editor_name'        => ['পাভেল', 'general'],
         'logo'               => [null, 'general'],
         'favicon'            => [null, 'general'],
         'footer_text'        => ['© ২০২৬ রেলওয়ে নিউজ বিডি। সর্বস্বত্ব সংরক্ষিত।', 'general'],
@@ -27,7 +28,7 @@ class Setting extends Model
 
         // contact
         'contact_email'      => ['', 'contact'],
-        'contact_phone'      => ['', 'contact'],
+        'contact_phone'      => ['01778-840937', 'contact'],
         'contact_address'    => ['ঢাকা, বাংলাদেশ', 'contact'],
 
         // social
@@ -121,6 +122,7 @@ class Setting extends Model
         return [
             'site_name'   => $s['site_name'],
             'tagline'     => $s['site_tagline'],
+            'editor_name' => $s['editor_name'],
             'logo_url'    => static::assetUrl($s['logo']),
             'favicon_url' => static::assetUrl($s['favicon']),
             'footer_text' => $s['footer_text'],

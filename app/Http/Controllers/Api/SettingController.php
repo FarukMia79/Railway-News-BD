@@ -28,6 +28,7 @@ class SettingController extends Controller
         $request->validate([
             'site_name'            => 'sometimes|required|string|max:120',
             'site_tagline'         => 'sometimes|nullable|string|max:200',
+            'editor_name'          => 'sometimes|nullable|string|max:120',
             'footer_text'          => 'sometimes|nullable|string|max:300',
             'contact_email'        => 'sometimes|nullable|email|max:150',
             'contact_phone'        => 'sometimes|nullable|string|max:50',

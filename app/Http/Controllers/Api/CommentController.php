@@ -41,6 +41,7 @@ class CommentController extends Controller
             'email'      => $c->email,
             'body'       => $c->body,
             'status'     => $c->status,
+            'is_read'    => (bool) $c->is_read,
             'ip_address' => $c->ip_address,
             'created_at' => $c->created_at->toIso8601String(),
         ]);
@@ -56,12 +57,35 @@ class CommentController extends Controller
         return response()->json($result);
     }
 
+    public function show(string $id)
+    {
+        $c = Comment::with('news:id,title')->findOrFail($id);
+        if (!$c->is_read) {
+            $c->update(['is_read' => true]);
+        }
+
+        return response()->json([
+            'data' => [
+                'id'         => $c->id,
+                'news_id'    => $c->news_id,
+                'news_title' => $c->news->title ?? 'মুছে ফেলা খবর',
+                'name'       => $c->name,
+                'email'      => $c->email,
+                'body'       => $c->body,
+                'status'     => $c->status,
+                'is_read'    => true,
+                'ip_address' => $c->ip_address,
+                'created_at' => $c->created_at->toIso8601String(),
+            ],
+        ]);
+    }
+
     public function updateStatus(Request $request, string $id)
     {
         $data = $request->validate(['status' => 'required|in:pending,approved,spam']);
 
         $comment = Comment::findOrFail($id);
-        $comment->update($data);
+        $comment->update(['status' => $data['status'], 'is_read' => true]);
 
         ActivityLog::record('comment.' . $data['status'], 'comment', $comment->id, mb_substr($comment->body, 0, 80));
 

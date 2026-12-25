@@ -211,7 +211,7 @@ class DashboardController extends Controller
         }
 
         $comments = Comment::with('news:id,title')
-            ->where('status', 'pending')
+            ->where('is_read', false)
             ->latest()
             ->limit(4)
             ->get()
@@ -245,7 +245,7 @@ class DashboardController extends Controller
             });
 
         return response()->json([
-            'pending_comments' => Comment::where('status', 'pending')->count(),
+            'pending_comments' => Comment::where('is_read', false)->count(),
             'unread_messages'  => Message::where('is_read', false)->count(),
             'items'            => $items,
         ]);

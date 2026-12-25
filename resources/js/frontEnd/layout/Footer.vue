@@ -25,8 +25,8 @@
                 <!-- Left Info -->
                 <div class="order-2 lg:order-1 flex justify-center items-center text-center">
                     <div class="footer-info">
-                        <p class="font-semibold">{{ site.settings?.site_name }}</p>
-                        <p v-if="site.settings?.tagline">{{ site.settings?.tagline }}</p>
+                        <p>সম্পাদক ও প্রকাশক:</p>
+                        <p class="font-semibold">{{ site.settings?.editor_name || 'পাভেল' }}</p>
                     </div>
                 </div>
 
@@ -52,7 +52,10 @@
                     <template v-if="contact.phone && contact.email"> | </template>
                     <template v-if="contact.email">ই-মেইল: <a :href="'mailto:' + contact.email" class="hover:text-accent">{{ contact.email }}</a></template>
                 </h2>
-                <p v-if="site.settings?.footer_text">{{ site.settings?.footer_text }}</p>
+                <p>
+                    <template v-if="site.settings?.footer_text">{{ site.settings?.footer_text }} | </template>
+                    Developed by: <a href="https://farukmia.com" target="_blank" rel="noopener" class="hover:text-accent">farukmia.com</a>
+                </p>
             </div>
         </div>
     </footer>
