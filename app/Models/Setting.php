@@ -35,6 +35,7 @@ class Setting extends Model
         // social
         'facebook_url'       => ['https://www.facebook.com/railwaynewsbd/', 'social'],
         'youtube_url'        => ['', 'social'],
+        'whatsapp_url'       => ['', 'social'],
         'twitter_url'        => ['', 'social'],
         'instagram_url'      => ['', 'social'],
 
@@ -45,7 +46,12 @@ class Setting extends Model
         'seo_og_title'         => ['', 'seo'],
         'seo_og_image'         => [null, 'seo'],
         'seo_ga_id'            => ['', 'seo'],
+        'seo_gtm_id'           => ['', 'seo'],
         'seo_gsc_code'         => ['', 'seo'],
+        'seo_bing_code'        => ['', 'seo'],
+        'seo_fb_pixel_id'      => ['', 'seo'],
+        'seo_adsense_id'       => ['', 'seo'],
+        'seo_custom_head'      => ['', 'seo'],
 
         // theme (frontend colors)
         'theme_preset'       => ['railway', 'theme'],
@@ -137,6 +143,7 @@ class Setting extends Model
             'social' => [
                 'facebook'  => $s['facebook_url'],
                 'youtube'   => $s['youtube_url'],
+                'whatsapp'  => $s['whatsapp_url'],
                 'twitter'   => $s['twitter_url'],
                 'instagram' => $s['instagram_url'],
             ],
@@ -155,7 +162,12 @@ class Setting extends Model
                 'og_title'         => $s['seo_og_title'] ?: $s['seo_meta_title'],
                 'og_image_url'     => static::assetUrl($s['seo_og_image']),
                 'ga_id'            => $s['seo_ga_id'],
+                'gtm_id'           => $s['seo_gtm_id'],
                 'gsc_code'         => $s['seo_gsc_code'],
+                'bing_code'        => $s['seo_bing_code'],
+                'fb_pixel_id'      => $s['seo_fb_pixel_id'],
+                'adsense_id'       => $s['seo_adsense_id'],
+                'custom_head'      => $s['seo_custom_head'],
             ],
         ];
     }

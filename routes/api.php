@@ -36,6 +36,10 @@ Route::get('/public/sidebar', [SiteController::class, 'sidebar']);
 Route::get('/public/news-list', [SiteController::class, 'listing']);
 Route::get('/public/news/{slug}', [SiteController::class, 'show']);
 Route::post('/public/news/{id}/view', [SiteController::class, 'trackView'])->middleware('throttle:60,1');
+Route::post('/public/visit', function (\Illuminate\Http\Request $request) {
+    \App\Models\SiteVisit::record($request);
+    return response()->noContent();
+})->middleware('throttle:60,1');
 Route::post('/public/contact', [SiteController::class, 'contact'])->middleware('throttle:5,1');
 Route::post('/public/comments', [SiteController::class, 'comment'])->middleware('throttle:10,1');
 

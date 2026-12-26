@@ -82,4 +82,11 @@ app.component('Swiper', Swiper);
 app.component('SwiperSlide', SwiperSlide);
 
 app.use(router);
+
+router.afterEach((to) => {
+    if (!to.path.startsWith('/admin')) {
+        window.axios.post('/api/public/visit').catch(() => {});
+    }
+});
+
 app.mount('#app');

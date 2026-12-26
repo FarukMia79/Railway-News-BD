@@ -81,10 +81,15 @@
 
             <!-- analytics -->
             <section class="card">
-                <header class="card-head"><i class="fa-solid fa-chart-line text-blue-500"></i> ওয়েবমাস্টার ও অ্যানালিটিক্স</header>
-                <div class="p-6 md:p-8 space-y-5">
+                <header class="card-head"><i class="fa-solid fa-chart-line text-blue-500"></i> ওয়েবমাস্টার, ট্যাগ ও অ্যানালিটিক্স</header>
+                <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                        <label class="lbl">Google Analytics ID</label>
+                        <label class="lbl">Google Tag Manager (GTM ID)</label>
+                        <input v-model="form.seo_gtm_id" type="text" placeholder="GTM-XXXXXXX" class="inp font-mono">
+                        <p v-if="err('seo_gtm_id')" class="text-rose-500 text-xs mt-1">{{ err('seo_gtm_id') }}</p>
+                    </div>
+                    <div>
+                        <label class="lbl">Google Analytics ID (GA4)</label>
                         <input v-model="form.seo_ga_id" type="text" placeholder="G-XXXXXXXXXX" class="inp font-mono">
                         <p v-if="err('seo_ga_id')" class="text-rose-500 text-xs mt-1">{{ err('seo_ga_id') }}</p>
                     </div>
@@ -92,6 +97,28 @@
                         <label class="lbl">Google Search Console ভেরিফিকেশন</label>
                         <input v-model="form.seo_gsc_code" type="text" placeholder='কোড অথবা পুরো <meta ... content="..."> ট্যাগ পেস্ট করুন' class="inp font-mono">
                         <p class="text-[11px] text-slate-400 mt-1">পুরো ট্যাগ পেস্ট করলেও শুধু কোডটুকু সেভ হবে।</p>
+                    </div>
+                    <div>
+                        <label class="lbl">Bing Webmaster ভেরিফিকেশন</label>
+                        <input v-model="form.seo_bing_code" type="text" placeholder='কোড অথবা <meta name="msvalidate.01" content="..."> পেস্ট করুন' class="inp font-mono">
+                        <p class="text-[11px] text-slate-400 mt-1">পুরো ট্যাগ পেস্ট করলেও শুধু কোডটুকু সেভ হবে।</p>
+                    </div>
+                    <div>
+                        <label class="lbl">Facebook / Meta Pixel ID</label>
+                        <input v-model="form.seo_fb_pixel_id" type="text" placeholder="123456789012345" class="inp font-mono">
+                        <p v-if="err('seo_fb_pixel_id')" class="text-rose-500 text-xs mt-1">{{ err('seo_fb_pixel_id') }}</p>
+                    </div>
+                    <div>
+                        <label class="lbl">Google AdSense Client ID</label>
+                        <input v-model="form.seo_adsense_id" type="text" placeholder="ca-pub-XXXXXXXXXXXXXXXX" class="inp font-mono">
+                        <p v-if="err('seo_adsense_id')" class="text-rose-500 text-xs mt-1">{{ err('seo_adsense_id') }}</p>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="lbl">কাস্টম হেড স্ক্রিপ্ট / API / ভেরিফিকেশন কোড (&lt;head&gt;)</label>
+                        <textarea v-model="form.seo_custom_head" rows="4"
+                            placeholder="অতিরিক্ত Google API, Schema JSON-LD, বা যেকোনো <meta>/<script> কোড এখানে পেস্ট করুন..."
+                            class="inp font-mono text-xs"></textarea>
+                        <p v-if="err('seo_custom_head')" class="text-rose-500 text-xs mt-1">{{ err('seo_custom_head') }}</p>
                     </div>
                 </div>
             </section>
@@ -110,7 +137,10 @@
 import { ref, reactive, onMounted } from 'vue';
 import { loadSite } from '../../../../Helpers/Site';
 
-const KEYS = ['seo_meta_title', 'seo_meta_description', 'seo_meta_keywords', 'seo_og_title', 'seo_ga_id', 'seo_gsc_code'];
+const KEYS = [
+    'seo_meta_title', 'seo_meta_description', 'seo_meta_keywords', 'seo_og_title',
+    'seo_ga_id', 'seo_gtm_id', 'seo_gsc_code', 'seo_bing_code', 'seo_fb_pixel_id', 'seo_adsense_id', 'seo_custom_head',
+];
 const form = reactive({});
 KEYS.forEach((k) => (form[k] = ''));
 

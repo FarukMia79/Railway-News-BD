@@ -29,8 +29,13 @@ class DashboardController extends Controller
         $isAdmin = $user->role === 'admin';
         $isStaff = in_array($user->role, ['admin', 'editor']);
 
+        $month = $request->query('month');
+        if ($month && !preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = null;
+        }
+
         $days = (int) $request->query('days', 14);
-        if (!in_array($days, [7, 14, 30, 90], true)) {
+        if (!in_array($days, [7, 14, 30, 90, 365], true)) {
             $days = 14;
         }
 
@@ -73,27 +78,90 @@ class DashboardController extends Controller
             'active_users'    => $isAdmin ? User::where('status', 'active')->count() : null,
         ];
 
-        // ---------- news per day chart ----------
-        $start = now()->subDays($days - 1)->startOfDay();
-        $rows  = $news()
-            ->where('created_at', '>=', $start)
-            ->selectRaw('DATE(created_at) as d, status, COUNT(*) as c')
-            ->groupBy('d', 'status')
-            ->get();
-
-        $map = [];
-        foreach ($rows as $r) {
-            $map[$r->d][$r->status] = (int) $r->c;
-        }
-
+        // ---------- visitors & visits chart (by month, 12-month monthly, or N days) ----------
         $chart = [];
-        for ($i = 0; $i < $days; $i++) {
-            $key = $start->copy()->addDays($i)->toDateString();
-            $chart[] = [
-                'date'      => $key,
-                'published' => $map[$key]['published'] ?? 0,
-                'draft'     => $map[$key]['draft'] ?? 0,
-            ];
+        $mode = 'daily';
+
+        if ($month) {
+            $monthStart = \Carbon\Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+            $monthEnd   = $monthStart->copy()->endOfMonth();
+            $daysInMonth = $monthStart->daysInMonth;
+            $days = $daysInMonth;
+
+            $map = [];
+            try {
+                $rows = DB::table('site_visits')
+                    ->whereBetween('visit_date', [$monthStart->toDateString(), $monthEnd->toDateString()])
+                    ->selectRaw('visit_date as d, COUNT(*) as visitors, COALESCE(SUM(hits), 0) as visits')
+                    ->groupBy('d')
+                    ->get();
+
+                foreach ($rows as $r) {
+                    $map[$r->d] = ['visitors' => (int) $r->visitors, 'visits' => (int) $r->visits];
+                }
+            } catch (\Throwable $e) {
+                // Table not migrated yet
+            }
+
+            for ($i = 0; $i < $daysInMonth; $i++) {
+                $key = $monthStart->copy()->addDays($i)->toDateString();
+                $chart[] = [
+                    'date'     => $key,
+                    'visitors' => $map[$key]['visitors'] ?? 0,
+                    'visits'   => $map[$key]['visits'] ?? 0,
+                ];
+            }
+        } elseif ($days === 365) {
+            $mode = 'monthly';
+            $start = now()->subMonthsNoOverflow(11)->startOfMonth();
+            $map = [];
+            try {
+                $rows = DB::table('site_visits')
+                    ->where('visit_date', '>=', $start->toDateString())
+                    ->selectRaw("DATE_FORMAT(visit_date, '%Y-%m') as m, COUNT(*) as visitors, COALESCE(SUM(hits), 0) as visits")
+                    ->groupBy('m')
+                    ->get();
+
+                foreach ($rows as $r) {
+                    $map[$r->m] = ['visitors' => (int) $r->visitors, 'visits' => (int) $r->visits];
+                }
+            } catch (\Throwable $e) {
+                // Table not migrated yet
+            }
+
+            for ($i = 0; $i < 12; $i++) {
+                $key = $start->copy()->addMonthsNoOverflow($i)->format('Y-m');
+                $chart[] = [
+                    'date'     => $key . '-01',
+                    'visitors' => $map[$key]['visitors'] ?? 0,
+                    'visits'   => $map[$key]['visits'] ?? 0,
+                ];
+            }
+        } else {
+            $start = now()->subDays($days - 1)->startOfDay();
+            $map = [];
+            try {
+                $rows = DB::table('site_visits')
+                    ->where('visit_date', '>=', $start->toDateString())
+                    ->selectRaw('visit_date as d, COUNT(*) as visitors, COALESCE(SUM(hits), 0) as visits')
+                    ->groupBy('d')
+                    ->get();
+
+                foreach ($rows as $r) {
+                    $map[$r->d] = ['visitors' => (int) $r->visitors, 'visits' => (int) $r->visits];
+                }
+            } catch (\Throwable $e) {
+                // Table not migrated yet
+            }
+
+            for ($i = 0; $i < $days; $i++) {
+                $key = $start->copy()->addDays($i)->toDateString();
+                $chart[] = [
+                    'date'     => $key,
+                    'visitors' => $map[$key]['visitors'] ?? 0,
+                    'visits'   => $map[$key]['visits'] ?? 0,
+                ];
+            }
         }
 
         // ---------- news per category ----------
@@ -186,6 +254,8 @@ class DashboardController extends Controller
         return response()->json([
             'role'            => $user->role,
             'days'            => $days,
+            'mode'            => $mode,
+            'month'           => $month,
             'stats'           => $stats,
             'chart'           => $chart,
             'categories'      => $categories,

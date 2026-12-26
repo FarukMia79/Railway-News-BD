@@ -1,8 +1,16 @@
 <template>
+    <!-- Floating WhatsApp button -->
+    <a v-if="whatsappHref" :href="whatsappHref" target="_blank" rel="noopener"
+        :class="showTop ? 'bottom-[118px] md:bottom-[128px]' : 'bottom-[64px] md:bottom-[68px]'"
+        class="fixed right-[18px] md:right-[26px] z-40 w-10 h-10 md:w-[50px] md:h-[50px] rounded-full bg-[#25D366] hover:bg-[#1ebe57] text-white border border-white flex items-center justify-center transition-all duration-300 shadow-lg"
+        aria-label="WhatsApp" title="WhatsApp">
+        <i class="fa-brands fa-whatsapp text-[22px] md:text-[26px]"></i>
+    </a>
+
     <!-- Back to top button -->
     <button type="button" @click="scrollTop"
         :class="showTop ? 'opacity-100 visible' : 'opacity-0 invisible'"
-        class="fixed bottom-[65px] right-[20px] md:bottom-[55px] md:right-[30px] z-40 w-10 h-10 md:w-[50px] md:h-[50px] rounded-full bg-primary hover:bg-[#333] text-white border border-white flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+        class="fixed bottom-[64px] right-[18px] md:bottom-[68px] md:right-[26px] z-40 w-10 h-10 md:w-[50px] md:h-[50px] rounded-full bg-primary hover:bg-[#333] text-white border border-white flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
         aria-label="Back to top">
         <i class="fas fa-angle-double-up text-[18px] md:text-[24px]"></i>
     </button>
@@ -37,7 +45,7 @@
                             <i :class="s.icon" :style="{ background: s.color }"></i>
                         </a>
                     </div>
-                    <p class="mt-3 text-[16px]">
+                    <p class="mt-3 text-[19px]">
                         <router-link :to="{ name: 'home' }" class="hover:text-accent transition-colors">আমাদের সম্পর্কে</router-link>
                     </p>
                 </div>
@@ -89,12 +97,22 @@ const contact = computed(() => ({
     email: site.settings?.contact?.email || '',
 }));
 
+const whatsappHref = computed(() => {
+    const raw = (site.settings?.social?.whatsapp || site.settings?.contact?.phone || '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    const digits = raw.replace(/[^0-9]/g, '');
+    if (!digits) return '';
+    const num = digits.startsWith('01') ? '88' + digits : digits;
+    return `https://wa.me/${num}`;
+});
+
 const socials = computed(() => {
     const s = site.settings?.social || {};
     return [
         { url: s.facebook, icon: 'fa-brands fa-facebook-f', color: '#4267B2' },
         { url: s.youtube, icon: 'fa-brands fa-youtube', color: '#FF0000' },
-        { url: s.whatsapp, icon: 'fa-brands fa-whatsapp', color: '#25D366' },
+        { url: whatsappHref.value, icon: 'fa-brands fa-whatsapp', color: '#25D366' },
         { url: s.twitter, icon: 'fa-brands fa-x-twitter', color: '#14171A' },
         { url: s.instagram, icon: 'fa-brands fa-instagram', color: '#C13584' },
         { url: s.tiktok, icon: 'fa-brands fa-tiktok', color: '#080808' },

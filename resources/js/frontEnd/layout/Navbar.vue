@@ -63,7 +63,7 @@
 
                         <div class="relative">
                             <button type="button" @click="toggleDesktopSearch"
-                                class="px-3 py-0.5 text-primary text-[16px] font-semibold cursor-pointer" title="খুঁজুন">
+                                class="px-3 py-0.5 text-primary text-[20px] font-semibold cursor-pointer" title="খুঁজুন">
                                 <i class="fas fa-search"></i>
                             </button>
 
@@ -91,7 +91,7 @@
         <div :class="isSticky ? 'sticky-menu' : 'main-menu'">
             <div class="rn-container">
                 <nav class="flex items-center justify-center">
-                    <router-link v-if="isSticky" :to="{ name: 'home' }" class="logo shrink-0 mr-4 py-0.5">
+                    <router-link v-if="isSticky" :to="{ name: 'home' }" class="logo shrink-0 mr-4 py-1.5">
                         <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name"
                             class="drop-shadow-sm">
                     </router-link>

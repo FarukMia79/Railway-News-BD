@@ -35,6 +35,7 @@ class SettingController extends Controller
             'contact_address'      => 'sometimes|nullable|string|max:300',
             'facebook_url'         => 'sometimes|nullable|url|max:300',
             'youtube_url'          => 'sometimes|nullable|url|max:300',
+            'whatsapp_url'         => 'sometimes|nullable|string|max:300',
             'twitter_url'          => 'sometimes|nullable|url|max:300',
             'instagram_url'        => 'sometimes|nullable|url|max:300',
             'seo_meta_title'       => 'sometimes|nullable|string|max:120',
@@ -42,7 +43,12 @@ class SettingController extends Controller
             'seo_meta_keywords'    => 'sometimes|nullable|string|max:300',
             'seo_og_title'         => 'sometimes|nullable|string|max:120',
             'seo_ga_id'            => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9\-_]*$/'],
+            'seo_gtm_id'           => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9\-_]*$/'],
             'seo_gsc_code'         => 'sometimes|nullable|string|max:500',
+            'seo_bing_code'        => 'sometimes|nullable|string|max:500',
+            'seo_fb_pixel_id'      => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^[0-9]*$/'],
+            'seo_adsense_id'       => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9\-_]*$/'],
+            'seo_custom_head'      => 'sometimes|nullable|string|max:5000',
             'theme_preset'         => 'sometimes|nullable|string|max:30',
             'theme_primary'        => $hex,
             'theme_secondary'      => $hex,
@@ -75,13 +81,15 @@ class SettingController extends Controller
             $data['show_site_name_with_logo'] = $request->boolean('show_site_name_with_logo') ? '1' : '0';
         }
 
-        // Google Search Console: accept the full <meta> tag or just the code
-        if (array_key_exists('seo_gsc_code', $data)) {
-            $code = (string) $data['seo_gsc_code'];
-            if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', $code, $m)) {
-                $code = $m[1];
+        // Google Search Console & Bing: accept the full <meta> tag or just the code
+        foreach (['seo_gsc_code', 'seo_bing_code'] as $metaKey) {
+            if (array_key_exists($metaKey, $data)) {
+                $code = (string) $data[$metaKey];
+                if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', $code, $m)) {
+                    $code = $m[1];
+                }
+                $data[$metaKey] = preg_replace('/[^A-Za-z0-9_\-]/', '', $code);
             }
-            $data['seo_gsc_code'] = preg_replace('/[^A-Za-z0-9_\-]/', '', $code);
         }
 
         // image uploads / removals

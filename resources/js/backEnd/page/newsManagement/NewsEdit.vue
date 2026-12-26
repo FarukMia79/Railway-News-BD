@@ -161,7 +161,7 @@
                                 পিক্সেল
                             </span>
                             <span :class="errors.image ? 'text-red-500' : 'uppercase tracking-widest'">
-                                JPEG, PNG, JPG, GIF, SVG • ম্যাক্স ২ এমবি
+                                JPEG, PNG, JPG, GIF, SVG • অটো কমপ্রেস
                             </span>
                         </div>
                     </div>
@@ -205,6 +205,7 @@
 
 <script>
 import Notification from '../../../Helpers/Notification';
+import { compressImage } from '../../../Helpers/ImageCompress';
 import RichTextEditor from '../../components/RichTextEditor.vue';
 import TagSelector from '../../components/TagSelector.vue';
 export default {
@@ -288,20 +289,32 @@ export default {
                     Notification.error('Failed to load news');
                 });
         },
-        handleImage(e) {
-            const file = e.target.files[0];
-            if (file.size > 2000000) {
+        async handleImage(e) {
+            const rawFile = e.target.files[0];
+            if (!rawFile) return;
+
+            const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/svg+xml', 'image/svg', 'image/webp'];
+            if (!allowed.includes(rawFile.type)) {
+                Notification.error('Image must be jpeg, jpg, png, webp, gif or svg');
+                e.target.value = '';
+                this.imagePreview = null;
+                return;
+            }
+
+            let file = rawFile;
+            try {
+                file = await compressImage(rawFile);
+            } catch {
+                // keep original if browser decode fails
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
                 Notification.error('Image size must be less than 2MB');
                 e.target.value = '';
                 this.imagePreview = null;
                 return;
             }
-            if (file.type !== 'image/jpeg' && file.type !== 'image/jpg' && file.type !== 'image/png' && file.type !== 'image/gif' && file.type !== 'image/svg') {
-                Notification.error('Image must be jpeg, jpg, png, gif or svg');
-                e.target.value = '';
-                this.imagePreview = null;
-                return;
-            }
+
             this.form.image = file;
             this.imagePreview = URL.createObjectURL(file);
         },

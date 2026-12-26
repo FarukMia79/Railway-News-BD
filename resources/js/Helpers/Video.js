@@ -3,8 +3,8 @@ export function parseVideoUrl(url) {
     const trimmed = url.trim();
     if (!trimmed) return null;
 
-    // YouTube (watch, youtu.be, shorts, embed)
-    const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|v\/))([A-Za-z0-9_-]{11})/);
+    // YouTube (watch, youtu.be, shorts, live, embed)
+    const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
     if (ytMatch && ytMatch[1]) {
         return {
             platform: 'youtube',

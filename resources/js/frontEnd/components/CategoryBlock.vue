@@ -211,18 +211,7 @@ const props = defineProps({
 const tabs = [{ key: 'latest', label: 'সর্বশেষ' }, { key: 'popular', label: 'সর্বাধিক' }];
 const tab = ref('latest');
 
-const filledItems = computed(() => {
-    const base = [...(props.section.items || [])];
-    const seen = new Set(base.map((n) => n.id));
-    for (const n of props.latest || []) {
-        if (base.length >= 9) break;
-        if (n && !seen.has(n.id)) {
-            seen.add(n.id);
-            base.push(n);
-        }
-    }
-    return base;
-});
+const filledItems = computed(() => props.section.items || []);
 
 const lead = computed(() => filledItems.value[0]);
 const pick = (a, b) => filledItems.value.slice(a, b);

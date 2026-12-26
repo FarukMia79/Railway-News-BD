@@ -72,7 +72,7 @@ class SiteController extends Controller
         $sections = [];
         $categories = Category::where('status', 'active')->orderBy('id')->get(['id', 'name', 'slug']);
         foreach ($categories as $c) {
-            $items = $this->published()->where('category_id', $c->id)->latest()->limit(9)->get();
+            $items = $this->published()->where('category_id', $c->id)->latest()->orderByDesc('id')->limit(9)->get();
             if ($items->isEmpty()) {
                 continue;
             }

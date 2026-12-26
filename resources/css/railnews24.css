@@ -60,8 +60,18 @@
 /* Section Heading */
 .site-front .section-heading {
     border-bottom: 1px solid var(--gray-color);
-    padding-bottom: 15px;
+    padding-bottom: 0;
     margin-bottom: 15px;
+    display: flex;
+    align-items: flex-end;
+}
+
+.site-front .section-heading > a,
+.site-front .section-heading > div {
+    display: inline-block;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--secondary-color);
+    margin-bottom: -1px;
 }
 
 .site-front .section-heading h2 {
@@ -88,8 +98,8 @@
 }
 
 .site-front .dataATime p {
-    font-size: 14px;
-    line-height: 22px;
+    font-size: 17px;
+    line-height: 26px;
     color: var(--back-color);
 }
 
@@ -160,10 +170,10 @@
 }
 
 .site-front .HeaderTopSocialIcon a i {
-    width: 24px;
-    height: 24px;
-    font-size: 12px;
-    line-height: 24px;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    line-height: 34px;
     text-align: center;
     color: var(--white-color);
     border-radius: 50%;
@@ -188,22 +198,25 @@
 
 .site-front .sticky-menu .logo img {
     width: auto;
-    height: 52px;
+    height: 42px;
     max-width: 190px;
     object-fit: contain;
 }
 
 .site-front .main-menu .nav-link-rn {
     color: #fff;
-    font-size: 18px;
-    padding: 10px 10px;
+    font-size: 20px;
+    padding: 11px 12px;
     display: block;
     white-space: nowrap;
 }
 
 .site-front .sticky-menu .nav-link-rn {
-    font-size: 17px;
-    padding: 10px 8px;
+    color: #fff;
+    display: block;
+    white-space: nowrap;
+    font-size: 19px;
+    padding: 11px 10px;
 }
 
 .site-front .main-menu .nav-link-rn:hover {
@@ -602,8 +615,8 @@
 .site-front .footer-info p {
     margin-bottom: 8px;
     color: var(--back-color);
-    font-size: 16px;
-    line-height: 22px;
+    font-size: 19px;
+    line-height: 28px;
 }
 
 .site-front .DFooterBottomBg {
@@ -615,12 +628,12 @@
     color: var(--back-color);
     margin-bottom: 5px;
     line-height: 1.6;
-    font-size: 16px;
+    font-size: 19px;
 }
 
 .site-front .DFooterBottomBg p {
     color: var(--back-color);
-    font-size: 14px;
+    font-size: 17px;
     margin-top: 15px;
 }
 
@@ -631,10 +644,10 @@
     left: 0;
     bottom: 0;
     width: 100%;
-    background: var(--bg-color);
+    background: var(--primary-color);
     color: var(--white-color);
     font-size: 18px;
-    border-top: 1px solid #434343;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .site-front .DScrollSection {
@@ -645,7 +658,7 @@
 .site-front .DScrollSection .ScrollHeading {
     width: 150px;
     padding: 10px 15px;
-    background: var(--primary-color);
+    background: #ED2024;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -673,7 +686,7 @@
 }
 
 .site-front .DScrollSection .ScrollSubject a span:hover {
-    color: var(--primary-color);
+    color: #fde047;
 }
 
 .site-front .DScrollSection .SquareIcon {
@@ -681,7 +694,7 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: var(--primary-color);
+    background: #ED2024;
     margin-right: 6px;
 }
 

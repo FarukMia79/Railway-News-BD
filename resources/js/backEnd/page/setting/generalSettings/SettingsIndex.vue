@@ -112,7 +112,7 @@
                         <div v-for="s in socials" :key="s.key">
                             <div class="relative">
                                 <i class="absolute left-4 top-1/2 -translate-y-1/2 text-xl" :class="s.icon"></i>
-                                <input v-model="form[s.key]" type="url" :placeholder="s.label + ' URL (https://...)'" class="inp inp-icon">
+                                <input v-model="form[s.key]" :type="s.type || 'url'" :placeholder="s.placeholder || (s.label + ' URL (https://...)')" class="inp inp-icon">
                             </div>
                             <p v-if="err(s.key)" class="errtxt">{{ err(s.key) }}</p>
                         </div>
@@ -152,11 +152,12 @@ import { ref, reactive, onMounted } from 'vue';
 import { loadSite } from '../../../../Helpers/Site';
 
 const KEYS = ['site_name', 'site_tagline', 'editor_name', 'footer_text', 'contact_email', 'contact_phone', 'contact_address',
-    'facebook_url', 'youtube_url', 'twitter_url', 'instagram_url'];
+    'facebook_url', 'youtube_url', 'whatsapp_url', 'twitter_url', 'instagram_url'];
 
 const socials = [
     { key: 'facebook_url', label: 'Facebook', icon: 'fa-brands fa-facebook text-blue-600' },
     { key: 'youtube_url', label: 'YouTube', icon: 'fa-brands fa-youtube text-red-600' },
+    { key: 'whatsapp_url', label: 'WhatsApp', icon: 'fa-brands fa-whatsapp text-emerald-500', type: 'text', placeholder: 'WhatsApp URL বা নম্বর (https://wa.me/... বা 017...)' },
     { key: 'twitter_url', label: 'Twitter / X', icon: 'fa-brands fa-x-twitter text-slate-800' },
     { key: 'instagram_url', label: 'Instagram', icon: 'fa-brands fa-instagram text-pink-600' },
 ];

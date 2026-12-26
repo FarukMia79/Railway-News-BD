@@ -50,10 +50,8 @@
                     <div>
                         <!-- video thumbnail -->
                         <div class="relative aspect-video overflow-hidden bg-slate-900">
-                            <div v-if="isFb(video)" class="w-full h-full bg-gradient-to-br from-[#1877F2] to-[#0d47a1] flex flex-col items-center justify-center text-white gap-2">
-                                <i class="fa-brands fa-facebook text-4xl"></i>
-                                <span class="text-xs font-bold tracking-wide uppercase opacity-90">Facebook Video</span>
-                            </div>
+                            <iframe v-if="isFb(video)" :src="embedSrc(video)"
+                                class="w-full h-full border-0 pointer-events-none" loading="lazy" scrolling="no"></iframe>
                             <img v-else :src="`https://img.youtube.com/vi/${video.video_id}/mqdefault.jpg`"
                                 class="w-full h-full object-cover">
                         </div>
@@ -114,7 +112,7 @@
 </template>
 
 <script>
-import { isFacebookVideo } from '../../../../Helpers/Video';
+import { isFacebookVideo, videoEmbedSrc } from '../../../../Helpers/Video';
 export default {
     data() {
         return {
@@ -144,6 +142,7 @@ export default {
     },
     methods: {
         isFb: isFacebookVideo,
+        embedSrc: videoEmbedSrc,
         fetchVideos(page = 1) {
             axios.get('/api/gallery/video', {
                 params: {
