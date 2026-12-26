@@ -101,6 +101,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // photo gallery management
         Route::get('gallery/photo', [PhotoController::class, 'index']);
         Route::post('gallery/photo', [PhotoController::class, 'store']);
+        Route::post('gallery/photo/{photo}', [PhotoController::class, 'update']);
         Route::delete('gallery/photo/{photo}', [PhotoController::class, 'destroy']);
 
         // video gallery management

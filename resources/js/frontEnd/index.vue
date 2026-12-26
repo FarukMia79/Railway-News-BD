@@ -112,9 +112,18 @@
                     <div class="w-full lg:w-[55%]">
                         <div class="DVideoTop cursor-pointer" @click="activeVideo = videoItems[0]">
                             <div class="relative overflow-hidden aspect-[16/9] bg-black">
-                                <img :src="videoThumb(videoItems[0])" :alt="videoItems[0].title" class="w-full h-full object-cover">
+                                <div v-if="videoItems[0].isFb" class="w-full h-full bg-gradient-to-br from-[#1877F2] via-[#1255b8] to-[#0a2d6b] flex flex-col items-center justify-center text-white gap-3 p-4 text-center">
+                                    <div class="w-16 h-16 rounded-full bg-white/15 border border-white/30 flex items-center justify-center">
+                                        <i class="fa-solid fa-play text-2xl ml-1"></i>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-sm font-bold tracking-wide opacity-95">
+                                        <i class="fa-brands fa-facebook text-lg"></i>
+                                        <span>{{ videoItems[0].video_url?.includes('/reel/') ? 'Facebook Reel' : 'Facebook Video' }}</span>
+                                    </div>
+                                </div>
+                                <img v-else :src="videoThumb(videoItems[0])" :alt="videoItems[0].title" class="w-full h-full object-cover">
                                 <span class="videoIcon">
-                                    <i class="fab fa-youtube"></i>
+                                    <i :class="videoItems[0].isFb ? 'fa-brands fa-facebook-f' : 'fab fa-youtube'"></i>
                                 </span>
                             </div>
                             <div class="Desc">
@@ -127,9 +136,18 @@
                     <div class="w-full lg:w-[45%] grid grid-cols-2 gap-4 content-start">
                         <div v-for="v in videoItems.slice(1, 5)" :key="v.id" class="DVideoListItem cursor-pointer" @click="activeVideo = v">
                             <div class="relative overflow-hidden aspect-[16/9] bg-black">
-                                <img :src="videoThumb(v)" :alt="v.title" class="w-full h-full object-cover">
+                                <div v-if="v.isFb" class="w-full h-full bg-gradient-to-br from-[#1877F2] via-[#1255b8] to-[#0a2d6b] flex flex-col items-center justify-center text-white gap-1.5 p-2 text-center">
+                                    <div class="w-10 h-10 rounded-full bg-white/15 border border-white/30 flex items-center justify-center">
+                                        <i class="fa-solid fa-play text-sm ml-0.5"></i>
+                                    </div>
+                                    <span class="text-[11px] font-bold tracking-wide opacity-95 flex items-center gap-1">
+                                        <i class="fa-brands fa-facebook"></i>
+                                        {{ v.video_url?.includes('/reel/') ? 'Reel' : 'Video' }}
+                                    </span>
+                                </div>
+                                <img v-else :src="videoThumb(v)" :alt="v.title" class="w-full h-full object-cover">
                                 <span class="videoIcon">
-                                    <i class="fab fa-youtube"></i>
+                                    <i :class="v.isFb ? 'fa-brands fa-facebook-f' : 'fab fa-youtube'"></i>
                                 </span>
                             </div>
                             <div class="Desc">
@@ -182,11 +200,17 @@
         <!-- Video Player Modal -->
         <div v-if="activeVideo" class="fixed inset-0 z-[120] bg-black/80 flex items-center justify-center p-4" @click.self="activeVideo = null">
             <div class="w-full max-w-3xl bg-[#232327] rounded-xl overflow-hidden shadow-2xl">
-                <div class="flex items-center justify-between px-4 py-3 border-b border-gray-700">
+                <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-700">
                     <h3 class="text-white font-semibold text-lg line-clamp-1">{{ activeVideo.title }}</h3>
-                    <button type="button" @click="activeVideo = null" class="text-gray-300 hover:text-accent text-xl cursor-pointer">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <a v-if="activeVideo.isFb && activeVideo.video_url" :href="activeVideo.video_url" target="_blank" rel="noopener"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1877F2] hover:bg-[#1255b8] text-white text-xs font-semibold transition">
+                            <i class="fa-brands fa-facebook-f"></i> ফেসবুকে খুলুন
+                        </a>
+                        <button type="button" @click="activeVideo = null" class="text-gray-300 hover:text-accent text-xl cursor-pointer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="aspect-video w-full bg-black">
                     <iframe class="w-full h-full" :src="activeVideo.src" :title="activeVideo.title" frameborder="0"
@@ -219,7 +243,7 @@ import CategoryBlock from './components/CategoryBlock.vue';
 import NewsImage from './components/NewsImage.vue';
 import AdBanner from './components/AdBanner.vue';
 import { newsLink } from '../Helpers/Links';
-import { videoEmbedSrc } from '../Helpers/Video';
+import { videoEmbedSrc, isFacebookVideo } from '../Helpers/Video';
 
 const loading = ref(true);
 const error = ref(false);
@@ -261,12 +285,20 @@ const sectionClass = (i) => {
 
 const videoItems = computed(() =>
     (data.value.videos || [])
-        .map((v) => ({ id: v.id, title: v.title, video_id: v.video_id, src: videoEmbedSrc(v) }))
+        .map((v) => ({
+            id: v.id,
+            title: v.title,
+            video_id: v.video_id,
+            video_url: v.video_url,
+            isFb: isFacebookVideo(v),
+            src: videoEmbedSrc(v),
+        }))
         .filter((v) => v.src)
         .slice(0, 5)
 );
 
 function videoThumb(v) {
+    if (v.isFb) return '';
     if (v.video_id) return `https://img.youtube.com/vi/${v.video_id}/hqdefault.jpg`;
     const match = v.src?.match(/embed\/([^?]+)/);
     return match ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : '';
