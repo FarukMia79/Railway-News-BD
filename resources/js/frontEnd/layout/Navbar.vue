@@ -269,12 +269,28 @@ const showSiteName = computed(() => {
     return s.show_site_name_with_logo !== false;
 });
 
+const formatSocialHref = (platform, raw) => {
+    const val = (raw || '').trim();
+    if (!val) return '';
+    if (platform === 'whatsapp' && !/^https?:\/\//i.test(val)) {
+        const digits = val.replace(/[^0-9]/g, '');
+        if (!digits) return '';
+        return `https://wa.me/${digits.startsWith('01') ? '88' + digits : digits}`;
+    }
+    return val;
+};
+
 const socials = computed(() => {
     const s = site.settings?.social || {};
+    if (Array.isArray(s.links)) {
+        return s.links
+            .map((i) => ({ ...i, url: formatSocialHref(i.platform, i.url) }))
+            .filter((i) => i.url);
+    }
     return [
         { url: s.facebook, icon: 'fa-brands fa-facebook-f', color: '#4267B2', name: 'Facebook' },
         { url: s.youtube, icon: 'fa-brands fa-youtube', color: '#FF0000', name: 'YouTube' },
-        { url: s.whatsapp, icon: 'fa-brands fa-whatsapp', color: '#25D366', name: 'WhatsApp' },
+        { url: formatSocialHref('whatsapp', s.whatsapp), icon: 'fa-brands fa-whatsapp', color: '#25D366', name: 'WhatsApp' },
         { url: s.twitter, icon: 'fa-brands fa-x-twitter', color: '#14171A', name: 'X' },
         { url: s.instagram, icon: 'fa-brands fa-instagram', color: '#C13584', name: 'Instagram' },
         { url: s.tiktok, icon: 'fa-brands fa-tiktok', color: '#080808', name: 'TikTok' },

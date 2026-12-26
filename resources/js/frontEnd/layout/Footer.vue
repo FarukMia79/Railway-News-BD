@@ -109,6 +109,15 @@ const whatsappHref = computed(() => {
 
 const socials = computed(() => {
     const s = site.settings?.social || {};
+    if (Array.isArray(s.links)) {
+        return s.links
+            .map((i) => {
+                if (i.platform !== 'whatsapp' || /^https?:\/\//i.test(i.url)) return i;
+                const digits = (i.url || '').replace(/[^0-9]/g, '');
+                return { ...i, url: digits ? `https://wa.me/${digits.startsWith('01') ? '88' + digits : digits}` : '' };
+            })
+            .filter((i) => i.url);
+    }
     return [
         { url: s.facebook, icon: 'fa-brands fa-facebook-f', color: '#4267B2' },
         { url: s.youtube, icon: 'fa-brands fa-youtube', color: '#FF0000' },

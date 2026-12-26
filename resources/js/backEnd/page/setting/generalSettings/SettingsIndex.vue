@@ -107,14 +107,42 @@
 
                 <!-- social -->
                 <section class="card h-full">
-                    <header class="card-head"><i class="fa-solid fa-share-nodes text-pink-500"></i> সোশ্যাল মিডিয়া প্রোফাইল</header>
-                    <div class="p-6 md:p-8 grid grid-cols-1 gap-4">
-                        <div v-for="s in socials" :key="s.key">
-                            <div class="relative">
-                                <i class="absolute left-4 top-1/2 -translate-y-1/2 text-xl" :class="s.icon"></i>
-                                <input v-model="form[s.key]" :type="s.type || 'url'" :placeholder="s.placeholder || (s.label + ' URL (https://...)')" class="inp inp-icon">
+                    <header class="card-head justify-between">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-share-nodes text-pink-500"></i> সোশ্যাল মিডিয়া প্রোফাইল</span>
+                        <button type="button" @click="addSocial"
+                            class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+                            <i class="fa-solid fa-plus"></i> যোগ করুন
+                        </button>
+                    </header>
+                    <div class="p-6 md:p-8 space-y-3">
+                        <div v-if="!socialLinks.length" class="text-center py-8 text-sm text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl">
+                            কোনো সোশ্যাল লিংক নেই। উপরে <b>+ যোগ করুন</b> বাটনে ক্লিক করে যোগ করুন।
+                        </div>
+                        <div v-for="(s, idx) in socialLinks" :key="idx"
+                            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-3 rounded-2xl border transition"
+                            :class="s.enabled ? 'bg-slate-50/70 border-slate-200' : 'bg-slate-100/60 border-slate-200/70 opacity-60'">
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                                    <i :class="platformMeta(s.platform).icon"></i>
+                                </span>
+                                <select v-model="s.platform" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none cursor-pointer">
+                                    <option v-for="p in PLATFORMS" :key="p.key" :value="p.key">{{ p.label }}</option>
+                                </select>
                             </div>
-                            <p v-if="err(s.key)" class="errtxt">{{ err(s.key) }}</p>
+                            <input v-model.trim="s.url" :type="s.platform === 'whatsapp' ? 'text' : 'url'"
+                                :placeholder="s.platform === 'whatsapp' ? 'WhatsApp URL বা নম্বর (017...)' : 'https://...'"
+                                class="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-slate-400">
+                            <div class="flex items-center justify-end gap-2 shrink-0">
+                                <label class="relative inline-flex items-center cursor-pointer" :title="s.enabled ? 'বন্ধ করুন' : 'চালু করুন'">
+                                    <input v-model="s.enabled" type="checkbox" class="sr-only peer">
+                                    <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                                </label>
+                                <button type="button" @click="removeSocial(idx)"
+                                    class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer transition"
+                                    title="মুছে ফেলুন">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -151,16 +179,24 @@
 import { ref, reactive, onMounted } from 'vue';
 import { loadSite } from '../../../../Helpers/Site';
 
-const KEYS = ['site_name', 'site_tagline', 'editor_name', 'footer_text', 'contact_email', 'contact_phone', 'contact_address',
-    'facebook_url', 'youtube_url', 'whatsapp_url', 'twitter_url', 'instagram_url'];
+const KEYS = ['site_name', 'site_tagline', 'editor_name', 'footer_text', 'contact_email', 'contact_phone', 'contact_address'];
 
-const socials = [
-    { key: 'facebook_url', label: 'Facebook', icon: 'fa-brands fa-facebook text-blue-600' },
-    { key: 'youtube_url', label: 'YouTube', icon: 'fa-brands fa-youtube text-red-600' },
-    { key: 'whatsapp_url', label: 'WhatsApp', icon: 'fa-brands fa-whatsapp text-emerald-500', type: 'text', placeholder: 'WhatsApp URL বা নম্বর (https://wa.me/... বা 017...)' },
-    { key: 'twitter_url', label: 'Twitter / X', icon: 'fa-brands fa-x-twitter text-slate-800' },
-    { key: 'instagram_url', label: 'Instagram', icon: 'fa-brands fa-instagram text-pink-600' },
+const PLATFORMS = [
+    { key: 'facebook',  label: 'Facebook',    icon: 'fa-brands fa-facebook text-blue-600' },
+    { key: 'youtube',   label: 'YouTube',     icon: 'fa-brands fa-youtube text-red-600' },
+    { key: 'whatsapp',  label: 'WhatsApp',    icon: 'fa-brands fa-whatsapp text-emerald-500' },
+    { key: 'twitter',   label: 'Twitter / X', icon: 'fa-brands fa-x-twitter text-slate-800' },
+    { key: 'instagram', label: 'Instagram',   icon: 'fa-brands fa-instagram text-pink-600' },
+    { key: 'tiktok',    label: 'TikTok',      icon: 'fa-brands fa-tiktok text-slate-900' },
+    { key: 'linkedin',  label: 'LinkedIn',    icon: 'fa-brands fa-linkedin text-sky-700' },
+    { key: 'telegram',  label: 'Telegram',    icon: 'fa-brands fa-telegram text-sky-500' },
+    { key: 'website',   label: 'Website',     icon: 'fa-solid fa-globe text-slate-600' },
 ];
+
+const socialLinks = ref([]);
+const platformMeta = (key) => PLATFORMS.find((p) => p.key === key) || PLATFORMS[PLATFORMS.length - 1];
+const addSocial = () => socialLinks.value.push({ platform: 'facebook', url: '', enabled: true });
+const removeSocial = (idx) => socialLinks.value.splice(idx, 1);
 
 const form = reactive({ maintenance_mode: false, show_site_name_with_logo: true });
 KEYS.forEach((k) => (form[k] = ''));
@@ -182,6 +218,7 @@ onMounted(async () => {
         KEYS.forEach((k) => (form[k] = data.data[k] ?? ''));
         form.maintenance_mode = !!data.data.maintenance_mode;
         form.show_site_name_with_logo = data.data.show_site_name_with_logo !== false;
+        socialLinks.value = Array.isArray(data.data.social_links) ? data.data.social_links : [];
         logoPreview.value = data.data.logo_url;
         faviconPreview.value = data.data.favicon_url;
     } catch (e) {
@@ -217,6 +254,7 @@ async function save() {
 
     const fd = new FormData();
     KEYS.forEach((k) => fd.append(k, form[k] ?? ''));
+    fd.append('social_links', JSON.stringify(socialLinks.value.filter((s) => s.url?.trim())));
     fd.append('maintenance_mode', form.maintenance_mode ? '1' : '0');
     fd.append('show_site_name_with_logo', form.show_site_name_with_logo ? '1' : '0');
     if (files.logo) fd.append('logo', files.logo);

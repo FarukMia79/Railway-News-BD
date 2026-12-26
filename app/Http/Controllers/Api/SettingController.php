@@ -38,6 +38,7 @@ class SettingController extends Controller
             'whatsapp_url'         => 'sometimes|nullable|string|max:300',
             'twitter_url'          => 'sometimes|nullable|url|max:300',
             'instagram_url'        => 'sometimes|nullable|url|max:300',
+            'social_links'         => 'sometimes|nullable|string|max:5000',
             'seo_meta_title'       => 'sometimes|nullable|string|max:120',
             'seo_meta_description' => 'sometimes|nullable|string|max:320',
             'seo_meta_keywords'    => 'sometimes|nullable|string|max:300',
@@ -79,6 +80,31 @@ class SettingController extends Controller
 
         if ($request->has('show_site_name_with_logo')) {
             $data['show_site_name_with_logo'] = $request->boolean('show_site_name_with_logo') ? '1' : '0';
+        }
+
+        if (array_key_exists('social_links', $data)) {
+            $decoded = json_decode((string) $data['social_links'], true);
+            $clean = [];
+            $flat = ['facebook_url' => '', 'youtube_url' => '', 'whatsapp_url' => '', 'twitter_url' => '', 'instagram_url' => ''];
+            if (is_array($decoded)) {
+                foreach ($decoded as $item) {
+                    $platform = preg_replace('/[^a-z0-9_]/', '', strtolower((string) ($item['platform'] ?? 'website'))) ?: 'website';
+                    $url = trim((string) ($item['url'] ?? ''));
+                    $enabled = !isset($item['enabled']) || (bool) $item['enabled'];
+                    if ($url === '') {
+                        continue;
+                    }
+                    $clean[] = ['platform' => $platform, 'url' => $url, 'enabled' => $enabled];
+                    $legacyKey = $platform . '_url';
+                    if ($enabled && array_key_exists($legacyKey, $flat) && $flat[$legacyKey] === '') {
+                        $flat[$legacyKey] = $url;
+                    }
+                }
+            }
+            $data['social_links'] = json_encode($clean, JSON_UNESCAPED_UNICODE);
+            foreach ($flat as $k => $v) {
+                $data[$k] = $v;
+            }
         }
 
         // Google Search Console & Bing: accept the full <meta> tag or just the code

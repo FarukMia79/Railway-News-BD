@@ -38,6 +38,7 @@ class Setting extends Model
         'whatsapp_url'       => ['', 'social'],
         'twitter_url'        => ['', 'social'],
         'instagram_url'      => ['', 'social'],
+        'social_links'       => ['', 'social'],
 
         // seo
         'seo_meta_title'       => ['রেলওয়ে নিউজ বিডি | রেলের খবর, সবার আগে', 'seo'],
@@ -140,13 +141,7 @@ class Setting extends Model
                 'phone'   => $s['contact_phone'],
                 'address' => $s['contact_address'],
             ],
-            'social' => [
-                'facebook'  => $s['facebook_url'],
-                'youtube'   => $s['youtube_url'],
-                'whatsapp'  => $s['whatsapp_url'],
-                'twitter'   => $s['twitter_url'],
-                'instagram' => $s['instagram_url'],
-            ],
+            'social' => static::publicSocial($s),
             'theme' => [
                 'preset'    => $s['theme_preset'],
                 'primary'   => $s['theme_primary'],
@@ -181,6 +176,77 @@ class Setting extends Model
         $s['seo_og_image_url'] = static::assetUrl($s['seo_og_image']);
         $s['show_site_name_with_logo'] = $s['show_site_name_with_logo'] === '1';
         $s['maintenance_mode'] = $s['maintenance_mode'] === '1';
+        $s['social_links']     = static::resolveSocialLinks($s);
         return $s;
+    }
+
+    public static function resolveSocialLinks(array $s): array
+    {
+        if (!empty($s['social_links'])) {
+            $decoded = json_decode($s['social_links'], true);
+            if (is_array($decoded)) {
+                return array_values(array_map(fn ($item) => [
+                    'platform' => (string) ($item['platform'] ?? 'facebook'),
+                    'url'      => (string) ($item['url'] ?? ''),
+                    'enabled'  => array_key_exists('enabled', $item) ? (bool) $item['enabled'] : true,
+                ], $decoded));
+            }
+        }
+
+        $legacy = [
+            'facebook'  => $s['facebook_url'] ?? '',
+            'youtube'   => $s['youtube_url'] ?? '',
+            'whatsapp'  => $s['whatsapp_url'] ?? '',
+            'twitter'   => $s['twitter_url'] ?? '',
+            'instagram' => $s['instagram_url'] ?? '',
+        ];
+
+        $out = [];
+        foreach ($legacy as $platform => $url) {
+            if (trim((string) $url) !== '') {
+                $out[] = ['platform' => $platform, 'url' => (string) $url, 'enabled' => true];
+            }
+        }
+        return $out;
+    }
+
+    public static function publicSocial(array $s): array
+    {
+        $meta = [
+            'facebook'  => ['name' => 'Facebook',  'icon' => 'fa-brands fa-facebook-f', 'color' => '#4267B2'],
+            'youtube'   => ['name' => 'YouTube',   'icon' => 'fa-brands fa-youtube',    'color' => '#FF0000'],
+            'whatsapp'  => ['name' => 'WhatsApp',  'icon' => 'fa-brands fa-whatsapp',   'color' => '#25D366'],
+            'twitter'   => ['name' => 'X',         'icon' => 'fa-brands fa-x-twitter',  'color' => '#14171A'],
+            'instagram' => ['name' => 'Instagram', 'icon' => 'fa-brands fa-instagram',  'color' => '#C13584'],
+            'tiktok'    => ['name' => 'TikTok',    'icon' => 'fa-brands fa-tiktok',     'color' => '#080808'],
+            'linkedin'  => ['name' => 'LinkedIn',  'icon' => 'fa-brands fa-linkedin-in','color' => '#0A66C2'],
+            'telegram'  => ['name' => 'Telegram',  'icon' => 'fa-brands fa-telegram',   'color' => '#26A5E4'],
+            'website'   => ['name' => 'Website',   'icon' => 'fa-solid fa-globe',       'color' => '#475569'],
+        ];
+
+        $resolved = static::resolveSocialLinks($s);
+        $links = [];
+        $flat = ['facebook' => '', 'youtube' => '', 'whatsapp' => '', 'twitter' => '', 'instagram' => '', 'tiktok' => ''];
+
+        foreach ($resolved as $item) {
+            $url = trim($item['url']);
+            if (!$item['enabled'] || $url === '') {
+                continue;
+            }
+            $p = $item['platform'];
+            $m = $meta[$p] ?? $meta['website'];
+            $links[] = [
+                'platform' => $p,
+                'url'      => $url,
+                'icon'     => $m['icon'],
+                'color'    => $m['color'],
+                'name'     => $m['name'],
+            ];
+            if (array_key_exists($p, $flat) && $flat[$p] === '') {
+                $flat[$p] = $url;
+            }
+        }
+
+        return array_merge($flat, ['links' => $links]);
     }
 }
