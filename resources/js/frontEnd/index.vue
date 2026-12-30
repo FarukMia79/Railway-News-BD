@@ -66,7 +66,7 @@
 
                     <!-- Right Ad Slot -->
                     <div class="lg:col-span-3 order-3 flex items-center justify-center">
-                        <AdBanner v-if="data.ads.content_top.length" :ads="data.ads.content_top" wrap="flex flex-col gap-4 items-center" />
+                        <AdBanner v-if="data.ads.content_top.length" :ads="data.ads.content_top" wrap="flex flex-col gap-4 items-center w-full" imgClass="max-w-[300px] max-h-[250px] w-full mx-auto object-contain" />
                     </div>
                 </div>
             </div>
@@ -99,7 +99,7 @@
             </div>
 
             <div v-if="i === 1 && data.ads.content_bottom.length" class="rn-container my-5">
-                <AdBanner :ads="data.ads.content_bottom" wrap="flex flex-col md:flex-row gap-4 justify-center" />
+                <AdBanner :ads="data.ads.content_bottom" wrap="flex flex-col md:flex-row gap-4 justify-center" imgClass="max-w-[728px] max-h-[90px] w-full mx-auto object-contain" />
             </div>
         </template>
 

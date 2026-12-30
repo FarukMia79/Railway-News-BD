@@ -34,26 +34,46 @@ class AdvertisementController extends Controller
         return AdvertisementResource::collection($advertisements);
     }
 
+    private function placementDimensions(string $placement): array
+    {
+        return match ($placement) {
+            'header' => [1140, 130],
+            'sidebar', 'content_top' => [300, 250],
+            'content_bottom' => [728, 90],
+            'popup' => [800, 600],
+            default => [1140, 130],
+        };
+    }
+
+    private function saveAdImage($file, string $placement): string
+    {
+        $imageName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $uploadPath = public_path('uploads/advertisements/');
+
+        if (!file_exists($uploadPath)) {
+            mkdir($uploadPath, 0777, true);
+        }
+
+        if (extension_loaded('gd')) {
+            [$maxWidth, $maxHeight] = $this->placementDimensions($placement);
+            $manager = new ImageManager(new Driver());
+            $image = $manager->read($file);
+            // Fit inside placement dimensions while keeping original aspect ratio (no cropping)
+            $image->scaleDown(width: $maxWidth, height: $maxHeight);
+            $image->save($uploadPath . $imageName);
+        } else {
+            $file->move($uploadPath, $imageName);
+        }
+
+        return 'uploads/advertisements/' . $imageName;
+    }
+
     public function store(StoreAdvertisementRequest $request)
     {
         $data = $request->validated();
 
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $imageName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $uploadPath = public_path('uploads/advertisements/');
-
-            if (!file_exists($uploadPath)) {
-                mkdir($uploadPath, 0777, true);
-            }
-
-            $manager = new ImageManager(new Driver());
-            $image = $manager->read($file);
-            // Keep original aspect ratio without cropping top/bottom edges
-            $image->scaleDown(width: 1140);
-            $image->save($uploadPath . $imageName);
-
-            $data['image'] = 'uploads/advertisements/' . $imageName;
+            $data['image'] = $this->saveAdImage($request->file('image'), $data['placement']);
         }
 
         $data['user_id'] = auth()->id();
@@ -72,28 +92,12 @@ class AdvertisementController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('image')) {
-            if ($advertisement->image) {
-                $oldImagePath = public_path($advertisement->image);
-                if (file_exists($oldImagePath)) {
-                    unlink($oldImagePath);
-                }
+            $oldImagePath = $advertisement->image ? public_path($advertisement->image) : null;
+            $data['image'] = $this->saveAdImage($request->file('image'), $data['placement']);
+
+            if ($oldImagePath && file_exists($oldImagePath)) {
+                unlink($oldImagePath);
             }
-
-            $file = $request->file('image');
-            $imageName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $uploadPath = public_path('uploads/advertisements/');
-
-            if (!file_exists($uploadPath)) {
-                mkdir($uploadPath, 0777, true);
-            }
-
-            $manager = new ImageManager(new Driver());
-            $image = $manager->read($file);
-            // Keep original aspect ratio without cropping top/bottom edges
-            $image->scaleDown(width: 1140);
-            $image->save($uploadPath . $imageName);
-
-            $data['image'] = 'uploads/advertisements/' . $imageName;
         }
 
         $advertisement->update($data);

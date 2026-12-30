@@ -24,7 +24,7 @@
             </div>
         </div>
 
-        <AdBanner :ads="ads" wrap="w-full mb-7 flex flex-col gap-4" />
+        <AdBanner :ads="ads" wrap="w-full mb-7 flex flex-col gap-4" imgClass="max-w-[300px] max-h-[250px] w-full mx-auto object-contain" />
     </div>
 </template>
 

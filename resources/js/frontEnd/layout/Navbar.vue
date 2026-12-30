@@ -221,7 +221,7 @@
     </div>
 
     <!-- Header Leaderboard Ad -->
-    <AdBanner v-if="headerAds.length" :ads="headerAds" wrap="rn-container my-3 flex items-center justify-center" />
+    <AdBanner v-if="headerAds.length" :ads="headerAds" wrap="rn-container my-3 flex items-center justify-center" imgClass="w-full max-h-[130px] mx-auto object-contain" />
 </template>
 
 <script setup>

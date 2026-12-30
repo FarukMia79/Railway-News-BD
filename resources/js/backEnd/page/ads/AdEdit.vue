@@ -56,11 +56,11 @@
                                     <select v-model="form.placement"
                                         class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer">
                                         <option value="">Select placement</option>
-                                        <option value="header">হেডার ব্যানার (৯৭০ x ৯০)</option>
-                                        <option value="sidebar">সাইডবার (৩০০ x ২৫০)</option>
-                                        <option value="content_top">নিউজের ওপরে (৭২৮ x ৯০)</option>
-                                        <option value="content_bottom">নিউজের নিচে (৭২৮ x ৯০)</option>
-                                        <option value="popup">পপ-আপ বিজ্ঞাপন</option>
+                                        <option value="header">হেডার ব্যানার (১১৪০ × ১৩০ px)</option>
+                                        <option value="sidebar">সাইডবার (৩০০ × ২৫০ px)</option>
+                                        <option value="content_top">হিরো সেকশনের ডানে (৩০০ × ২৫০ px)</option>
+                                        <option value="content_bottom">ক্যাটাগরির মাঝে (৭২৮ × ৯০ px)</option>
+                                        <option value="popup">পপ-আপ বিজ্ঞাপন (৮০০ × ৬০০ px)</option>
                                     </select>
                                     <p v-if="errors.placement" class="text-red-500 text-sm">{{ errors.placement[0] }}
                                     </p>
@@ -95,9 +95,17 @@
 
             <div class="space-y-6">
                 <div class="bg-white p-6 rounded-3xl shadow-md border border-gray-100">
-                    <h3 class="text-base font-bold text-gray-800 mb-6 flex items-center gap-2 border-b pb-3">
+                    <h3 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2 border-b pb-3">
                         <i class="fa-solid fa-image text-green-500"></i> ব্যানার ইমেজ
                     </h3>
+
+                    <div v-if="recommendedSize" class="mb-4 rounded-xl bg-orange-50 border border-orange-200 px-3.5 py-2.5 text-xs text-orange-900 space-y-0.5">
+                        <p class="font-bold">সঠিক সাইজ: {{ recommendedSize.label }}</p>
+                        <p class="text-orange-700">{{ recommendedSize.note }} &bull; সর্বোচ্চ ২ MB</p>
+                    </div>
+                    <p v-else class="mb-4 text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5">
+                        সঠিক পিক্সেল সাইজ দেখতে আগে বিজ্ঞাপনের পজিশন নির্বাচন করুন।
+                    </p>
 
                     <div
                         class="relative group border-2 border-dashed border-gray-200 rounded-2xl p-6 text-center hover:border-orange-400 hover:bg-orange-50 transition-all cursor-pointer">
@@ -114,9 +122,15 @@
                         <p class="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-3">লাইভ প্রিভিউ:</p>
                         <div
                             class="w-full h-40 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-center overflow-hidden">
-                            <img v-if="imagePreview" :src="imagePreview" class="w-full h-full object-contain" />
+                            <img v-if="imagePreview" :src="imagePreview" @load="onPreviewLoad" class="w-full h-full object-contain" />
                             <span v-else class="text-gray-300 text-xs italic">কোনো ছবি নেই</span>
                         </div>
+                        <p v-if="imageDims" class="mt-2 text-xs font-semibold text-gray-600">
+                            বর্তমান ছবির সাইজ: {{ imageDims.width }} × {{ imageDims.height }} px
+                        </p>
+                        <p v-if="sizeWarning" class="mt-1.5 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
+                            {{ sizeWarning }}
+                        </p>
                         <p v-if="errors.image" class="text-red-500 text-sm mt-2">{{ errors.image[0] }}</p>
                     </div>
                 </div>
@@ -142,12 +156,41 @@ export default {
             },
             errors: {},
             imagePreview: null,
+            imageDims: null,
         };
+    },
+    computed: {
+        recommendedSize() {
+            const map = {
+                header: { w: 1140, h: 130, label: '1140 × 130 px', note: 'হোমপেজে পুরো প্রস্থে দেখায় (অনুপাত ≈ 9:1)' },
+                sidebar: { w: 300, h: 250, label: '300 × 250 px', note: 'সাইডবারে দেখায়' },
+                content_top: { w: 300, h: 250, label: '300 × 250 px', note: 'হিরো সেকশনের ডান পাশে দেখায়' },
+                content_bottom: { w: 728, h: 90, label: '728 × 90 px', note: 'ক্যাটাগরি সেকশনের মাঝে দেখায়' },
+                popup: { w: 800, h: 600, label: '800 × 600 px', note: 'পপ-আপ বক্সে দেখায়' },
+            };
+            return map[this.form.placement] || null;
+        },
+        sizeWarning() {
+            if (!this.recommendedSize || !this.imageDims) return '';
+            const expected = this.recommendedSize.w / this.recommendedSize.h;
+            const actual = this.imageDims.width / this.imageDims.height;
+            const ratioDiff = Math.max(expected / actual, actual / expected);
+            if (ratioDiff > 1.35) {
+                return `এই ছবির অনুপাত সঠিক সাইজ (${this.recommendedSize.label})-এর সাথে মিলছে না — ভালো ফলাফলের জন্য ${this.recommendedSize.label} সাইজের ছবি দিন।`;
+            }
+            return '';
+        },
     },
     mounted() {
         this.fetchAdvertisement();
     },
     methods: {
+        onPreviewLoad(event) {
+            const img = event.target;
+            if (img?.naturalWidth && img?.naturalHeight) {
+                this.imageDims = { width: img.naturalWidth, height: img.naturalHeight };
+            }
+        },
         fetchAdvertisement() {
             axios.get(`/api/advertisements/${this.id}`)
                 .then(response => {
@@ -158,6 +201,7 @@ export default {
                     this.form.end_date = ad.end_date || '';
                     this.form.placement = ad.placement;
                     this.form.status = ad.status;
+                    this.imageDims = null;
                     this.imagePreview = ad.image || null;
                 })
                 .catch(error => {
@@ -175,6 +219,7 @@ export default {
                 return;
             }
             this.form.image = file;
+            this.imageDims = null;
             this.imagePreview = URL.createObjectURL(file);
         },
         resetForm() {
