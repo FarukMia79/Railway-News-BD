@@ -5,9 +5,7 @@
         <!-- brand -->
         <div class="h-16 shrink-0 px-5 flex items-center justify-between border-b border-white/15">
             <router-link to="/admin" class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white shadow-lg shrink-0">
-                    <i class="fa-solid fa-newspaper"></i>
-                </div>
+                <img :src="site.settings?.logo_url || defaultLogo" :alt="site.settings?.site_name || 'Logo'" class="w-10 h-10 object-contain shrink-0">
                 <div class="min-w-0">
                     <p class="text-white font-black leading-tight truncate">{{ site.settings?.site_name || 'নিউজ পোর্টাল' }}</p>
                     <p class="text-[10px] uppercase tracking-[2px] text-white/60">Admin Panel</p>
@@ -65,6 +63,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import defaultLogo from '../../../../public/uploads/logo/logo.png';
 import AppStorage from '../../Helpers/AppStorage';
 import { site } from '../../Helpers/Site';
 import { admin, can } from '../../Helpers/AdminStore';
