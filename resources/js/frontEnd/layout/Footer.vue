@@ -60,9 +60,9 @@
                     <template v-if="contact.phone && contact.email"> | </template>
                     <template v-if="contact.email">ই-মেইল: <a :href="'mailto:' + contact.email" class="hover:text-accent">{{ contact.email }}</a></template>
                 </h2>
-                <p>
-                    <template v-if="site.settings?.footer_text">{{ site.settings?.footer_text }} | </template>
-                    Developed by: <a href="https://farukmia.com" target="_blank" rel="noopener" class="hover:text-accent">farukmia.com</a>
+                <p v-if="site.settings?.footer_text">
+                    {{ site.settings?.footer_text }}
+                    <!-- Developed by: <a href="https://farukmia.com" target="_blank" rel="noopener" class="hover:text-accent">farukmia.com</a> -->
                 </p>
             </div>
         </div>
