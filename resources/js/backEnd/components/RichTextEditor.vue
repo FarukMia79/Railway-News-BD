@@ -145,6 +145,10 @@
                     class="px-2.5 py-1 rounded bg-white border border-gray-300 text-gray-700 hover:border-primary hover:text-primary font-bold inline-flex items-center gap-1 transition cursor-pointer">
                     <i class="fa-regular fa-comment-dots"></i> ক্যাপশন
                 </button>
+                <button type="button" @mousedown.prevent="writeBelowSelected"
+                    class="px-2.5 py-1 rounded bg-emerald-50 border border-emerald-300 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold inline-flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-turn-down"></i> নিচে লিখুন
+                </button>
                 <button type="button" @mousedown.prevent="openCropModal"
                     class="px-2.5 py-1 rounded bg-white border border-primary text-primary hover:bg-primary hover:text-white font-bold inline-flex items-center gap-1 transition cursor-pointer">
                     <i class="fa-solid fa-crop-simple"></i> ক্রপ
@@ -380,17 +384,52 @@ const btnClass = (isActive) => isActive
     ? 'bg-primary text-white border-primary shadow-2xs'
     : 'text-gray-700 border-transparent hover:bg-white hover:shadow-2xs hover:border-gray-300';
 
+function normalizeNestedFigures() {
+    const el = editorRef.value;
+    if (!el) return;
+    // Unwrap <figure> accidentally nested inside <p> so clicking below always works
+    el.querySelectorAll('p figure').forEach((fig) => {
+        const parentP = fig.closest('p');
+        if (!parentP || !parentP.parentNode) return;
+        parentP.parentNode.insertBefore(fig, parentP.nextSibling);
+        if (!parentP.textContent.trim() && !parentP.querySelector('img, iframe')) {
+            parentP.remove();
+        }
+    });
+}
+
 function ensureTrailingParagraph() {
     const el = editorRef.value;
     if (!el) return null;
+    normalizeNestedFigures();
     const last = el.lastElementChild;
-    if (last && (last.tagName === 'FIGURE' || last.tagName === 'IMG')) {
+    const endsWithMedia =
+        last &&
+        (last.tagName === 'FIGURE' ||
+            last.tagName === 'IMG' ||
+            (last.tagName === 'P' &&
+                !last.textContent.trim() &&
+                last.querySelector('img, figure')));
+    if (endsWithMedia) {
         const p = document.createElement('p');
         p.innerHTML = '<br>';
         el.appendChild(p);
         return p;
     }
     return null;
+}
+
+function writeBelowSelected() {
+    const img = selectedImg.value;
+    if (!img) return;
+    const block = img.closest('figure') || img.closest('p') || img;
+    const p = ensureParagraphAfter(block);
+    selectedImg.value = null;
+    if (p) {
+        placeCaretInside(p);
+        p.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        onVisualInput();
+    }
 }
 
 function ensureParagraphAfter(node) {
@@ -554,8 +593,15 @@ function setCaption() {
     if (!figure) {
         figure = document.createElement('figure');
         figure.className = 'news-figure';
-        img.parentNode.insertBefore(figure, img);
-        figure.appendChild(img);
+        const parentP = img.closest('p');
+        if (parentP && parentP.parentNode && !parentP.textContent.trim()) {
+            parentP.parentNode.insertBefore(figure, parentP);
+            figure.appendChild(img);
+            parentP.remove();
+        } else {
+            img.parentNode.insertBefore(figure, img);
+            figure.appendChild(img);
+        }
     }
     let cap = figure.querySelector('figcaption');
     if (!cap) {
@@ -846,6 +892,10 @@ function onFilePick(e) {
 .editor-body :deep(figure) { margin: 1rem 0; }
 .editor-body :deep(figure img) { margin: 0; }
 .editor-body :deep(figcaption) { font-size: 0.875rem; color: #475569; padding: 0.5rem 0 0.6rem; border-bottom: 1px solid #e2e8f0; line-height: 1.5; }
+.editor-body :deep(figure + p) {
+    min-height: 1.75rem;
+    cursor: text;
+}
 .editor-body :deep(figure + p:empty::before),
 .editor-body :deep(figure + p:has(> br:only-child)::before) {
     content: 'এখানে ক্লিক করে পরবর্তী খবর লিখুন...';
