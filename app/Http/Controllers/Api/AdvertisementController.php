@@ -49,7 +49,8 @@ class AdvertisementController extends Controller
 
             $manager = new ImageManager(new Driver());
             $image = $manager->read($file);
-            $image->cover(970, 90);
+            // Keep original aspect ratio without cropping top/bottom edges
+            $image->scaleDown(width: 1140);
             $image->save($uploadPath . $imageName);
 
             $data['image'] = 'uploads/advertisements/' . $imageName;
@@ -88,7 +89,8 @@ class AdvertisementController extends Controller
 
             $manager = new ImageManager(new Driver());
             $image = $manager->read($file);
-            $image->cover(970, 90);
+            // Keep original aspect ratio without cropping top/bottom edges
+            $image->scaleDown(width: 1140);
             $image->save($uploadPath . $imageName);
 
             $data['image'] = 'uploads/advertisements/' . $imageName;

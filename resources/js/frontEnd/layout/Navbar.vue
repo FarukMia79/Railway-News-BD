@@ -110,10 +110,10 @@
                                 {{ c.name }}<i v-if="c.sub_categories?.length" class="fa-solid fa-caret-down text-[11px] ml-1"></i>
                             </router-link>
                             <ul v-if="c.sub_categories?.length"
-                                class="hidden group-hover:block absolute left-0 top-full z-40 min-w-[160px] bg-primary text-white shadow-lg">
+                                class="hidden group-hover:block absolute left-0 top-full z-40 min-w-[190px] bg-primary text-white shadow-lg">
                                 <li v-for="s in c.sub_categories" :key="s.id" class="border-b border-white/20 last:border-b-0">
                                     <router-link :to="categoryLink(c)"
-                                        class="block px-3.5 py-2 text-[15px] hover:bg-primary-dark whitespace-nowrap transition-colors">
+                                        class="block px-4 py-2.5 text-[20px] hover:bg-primary-dark whitespace-nowrap transition-colors">
                                         {{ s.name }}
                                     </router-link>
                                 </li>
@@ -123,16 +123,16 @@
                             <span class="nav-link-rn cursor-pointer">
                                 অন্যান্য <i class="fa-solid fa-caret-down text-[11px] ml-0.5"></i>
                             </span>
-                            <ul class="hidden group-hover:block absolute right-0 xl:left-0 xl:right-auto top-full z-40 min-w-[165px] bg-primary text-white shadow-lg">
+                            <ul class="hidden group-hover:block absolute right-0 xl:left-0 xl:right-auto top-full z-40 min-w-[190px] bg-primary text-white shadow-lg">
                                 <li v-for="c in moreMenu" :key="'m-' + c.id" class="border-b border-white/20">
                                     <router-link :to="categoryLink(c)"
-                                        class="block px-3.5 py-2 text-[15px] hover:bg-primary-dark whitespace-nowrap transition-colors">
+                                        class="block px-4 py-2.5 text-[20px] hover:bg-primary-dark whitespace-nowrap transition-colors">
                                         {{ c.name }}
                                     </router-link>
                                 </li>
                                 <li v-for="d in site.divisions" :key="'d-' + d.id" class="border-b border-white/20 last:border-b-0">
                                     <router-link :to="{ name: 'newsDivision', params: { slug: d.slug || String(d.id) } }"
-                                        class="block px-3.5 py-2 text-[15px] hover:bg-primary-dark whitespace-nowrap transition-colors">
+                                        class="block px-4 py-2.5 text-[20px] hover:bg-primary-dark whitespace-nowrap transition-colors">
                                         {{ d.name }} বিভাগ
                                     </router-link>
                                 </li>
