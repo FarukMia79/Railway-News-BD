@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateNewsRequest extends FormRequest
 {
@@ -22,14 +23,22 @@ class UpdateNewsRequest extends FormRequest
      */
     public function rules(): array
     {
+        $newsParam = $this->route('news') ?? $this->route('id');
+        $newsId = is_object($newsParam) ? $newsParam->id : $newsParam;
+
         return [
             'title' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:news,slug,' . $this->route('id'),
+            'slug' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('news', 'slug')->ignore($newsId),
+            ],
             'category_id' => 'required|exists:categories,id',
             'sub_category_id' => 'nullable|exists:sub_categories,id',
             'division_id' => 'nullable|exists:divisions,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'content' => 'required|string', 
+            'content' => 'required|string',
             'status' => 'required|in:draft,published',
             'is_breaking' => 'boolean',
             'is_slider' => 'boolean',
