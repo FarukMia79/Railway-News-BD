@@ -63,10 +63,14 @@ class NewsController extends Controller
                 mkdir($imagePath, 0777, true);
             }
 
-            $manager = new ImageManager(new Driver());
-            $image = $manager->read($file);
-            $image->cover(480, 250);
-            $image->save($imagePath . $imageName);
+            if (extension_loaded('gd')) {
+                $manager = new ImageManager(new Driver());
+                $image = $manager->read($file);
+                $image->cover(480, 250);
+                $image->save($imagePath . $imageName);
+            } else {
+                $file->move($imagePath, $imageName);
+            }
 
             $data['image'] = 'uploads/news/' . $imageName;
         }
@@ -118,12 +122,7 @@ class NewsController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('image')) {
-            if ($news->image) {
-                $oldImagePath = public_path($news->image);
-                if (file_exists($oldImagePath)) {
-                    unlink($oldImagePath);
-                }
-            }
+            $oldImagePath = $news->image ? public_path($news->image) : null;
 
             $file = $request->file('image');
             $imageName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
@@ -133,10 +132,18 @@ class NewsController extends Controller
                 mkdir($imagePath, 0777, true);
             }
 
-            $manager = new ImageManager(new Driver());
-            $image = $manager->read($file);
-            $image->cover(480, 250);
-            $image->save($imagePath . $imageName);
+            if (extension_loaded('gd')) {
+                $manager = new ImageManager(new Driver());
+                $image = $manager->read($file);
+                $image->cover(480, 250);
+                $image->save($imagePath . $imageName);
+            } else {
+                $file->move($imagePath, $imageName);
+            }
+
+            if ($oldImagePath && file_exists($oldImagePath)) {
+                unlink($oldImagePath);
+            }
 
             $data['image'] = 'uploads/news/' . $imageName;
         }

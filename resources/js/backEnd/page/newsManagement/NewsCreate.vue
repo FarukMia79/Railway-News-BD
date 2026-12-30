@@ -14,12 +14,13 @@
                     </nav>
                 </div>
                 <div class="flex gap-3 w-full md:w-auto">
-                    <button
-                        class="flex-1 md:flex-none px-6 py-2.5 bg-white border border-gray-200 rounded-xl font-bold text-gray-600 hover:bg-gray-50 transition">ড্রাফট
+                    <button type="button" :disabled="isSubmitting" @click="saveAs('draft')"
+                        class="flex-1 md:flex-none px-6 py-2.5 bg-white border border-gray-200 rounded-xl font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer">ড্রাফট
                         রাখুন</button>
-                    <button type="submit"
-                        class="flex-1 md:flex-none px-8 py-2.5 bg-[#003557] hover:bg-[#004a7c] text-white rounded-xl font-bold shadow-lg shadow-blue-900/20 transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-paper-plane"></i> পাবলিশ করুন
+                    <button type="submit" :disabled="isSubmitting"
+                        class="flex-1 md:flex-none px-8 py-2.5 bg-[#003557] hover:bg-[#004a7c] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-bold shadow-lg shadow-blue-900/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i :class="isSubmitting ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-paper-plane'"></i>
+                        {{ isSubmitting ? 'পাবলিশ হচ্ছে...' : 'পাবলিশ করুন' }}
                     </button>
                 </div>
             </div>
@@ -216,7 +217,8 @@ export default {
             subCategories: [],
             divisions: [],
             imagePreview: null,
-            errors: {}
+            errors: {},
+            isSubmitting: false
         }
     },
     watch: {
@@ -226,7 +228,6 @@ export default {
     },
     mounted() {
         this.fetchCategories();
-        this.fetchDivisions();
         this.fetchDivisions();
     },
     methods: {
@@ -300,7 +301,15 @@ export default {
                     console.log(error);
                 });
         },
+        saveAs(status) {
+            this.form.status = status;
+            this.submitForm();
+        },
         submitForm() {
+            if (this.isSubmitting) return;
+            this.isSubmitting = true;
+            this.errors = {};
+
             let formData = new FormData()
 
             formData.append('title', this.form.title);
@@ -310,7 +319,9 @@ export default {
             formData.append('sub_category_id', this.form.sub_category_id);
             formData.append('division_id', this.form.division_id);
             formData.append('meta_description', this.form.meta_description);
-            formData.append('image', this.form.image);
+            if (this.form.image instanceof File) {
+                formData.append('image', this.form.image);
+            }
             formData.append('status', this.form.status);
             formData.append('is_breaking', this.form.is_breaking ? 1 : 0);
             formData.append('is_slider', this.form.is_slider ? 1 : 0);
@@ -332,14 +343,20 @@ export default {
 
             axios.post('/api/news/store', formData)
                 .then(response => {
-                    Notification.success('News created successfully');
+                    Notification.success('নিউজ সফলভাবে প্রকাশিত হয়েছে!');
                     this.$router.push({ name: 'adminNews' });
                 })
                 .catch(error => {
                     if (error.response && error.response.status === 422) {
-                        this.errors = error.response.data.errors;
+                        this.errors = error.response.data.errors || {};
+                        const firstError = Object.values(this.errors).flat()[0];
+                        Notification.error(firstError || 'অনুগ্রহ করে প্রয়োজনীয় তথ্য সঠিকভাবে দিন।');
+                    } else {
+                        Notification.error(error.response?.data?.message || 'নিউজ পাবলিশ করা যায়নি। আবার চেষ্টা করুন।');
                     }
-                    Notification.error('Something went wrong');
+                })
+                .finally(() => {
+                    this.isSubmitting = false;
                 });
         }
     }

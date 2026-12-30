@@ -74,7 +74,7 @@
                             <tbody class="divide-y divide-gray-50">
                                 <tr v-for="tag in tags" :key="tag.id"
                                     class="hover:bg-blue-50/30 transition-colors group">
-                                    <td class="px-6 py-4 text-sm text-gray-500 font-medium">#{{ tag.id }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500 font-medium">{{ tag.id }}</td>
                                     <td class="px-6 py-4">
                                         <span
                                             class="px-3 py-1 bg-pink-50 text-pink-700 rounded-lg text-sm font-bold border border-pink-100 group-hover:bg-pink-100 transition-colors">{{

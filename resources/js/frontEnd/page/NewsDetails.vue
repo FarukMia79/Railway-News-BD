@@ -62,7 +62,7 @@
                     <div v-if="news.tags.length" class="flex flex-wrap gap-2 mt-5">
                         <router-link v-for="t in news.tags" :key="t.id" :to="{ name: 'newsSearch', query: { q: t.name } }"
                             class="text-sm bg-[#EDF3F5] hover:bg-accent hover:text-white transition px-3 py-1 rounded-full">
-                            #{{ t.name }}
+                            {{ t.name }}
                         </router-link>
                     </div>
                 </article>

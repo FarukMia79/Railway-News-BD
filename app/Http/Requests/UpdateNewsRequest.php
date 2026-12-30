@@ -24,7 +24,7 @@ class UpdateNewsRequest extends FormRequest
     {
         return [
             'title' => 'required|string|max:255',
-            'slug' => 'required|string|max:255',
+            'slug' => 'required|string|max:255|unique:news,slug,' . $this->route('id'),
             'category_id' => 'required|exists:categories,id',
             'sub_category_id' => 'nullable|exists:sub_categories,id',
             'division_id' => 'nullable|exists:divisions,id',
@@ -34,6 +34,18 @@ class UpdateNewsRequest extends FormRequest
             'is_breaking' => 'boolean',
             'is_slider' => 'boolean',
             'allow_comment' => 'boolean',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'title.required' => 'খবরের শিরোনাম অবশ্যই লিখতে হবে।',
+            'slug.unique' => 'এই শিরোনামে অন্য একটি নিউজ ইতিমধ্যে প্রকাশিত আছে (ডুপ্লিকেট নিউজ)। অনুগ্রহ করে শিরোনাম পরিবর্তন করুন।',
+            'category_id.required' => 'একটি ক্যাটাগরি নির্বাচন করুন।',
+            'content.required' => 'খবরের বিস্তারিত লেখা অবশ্যই দিতে হবে।',
+            'image.image' => 'সঠিক ছবির ফাইল আপলোড করুন।',
+            'image.max' => 'ছবির সাইজ সর্বোচ্চ ২ MB হতে পারবে।',
         ];
     }
 }

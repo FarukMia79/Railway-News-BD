@@ -14,12 +14,13 @@
                     </nav>
                 </div>
                 <div class="flex gap-3 w-full md:w-auto">
-                    <button
-                        class="flex-1 md:flex-none px-6 py-2.5 bg-white border border-gray-200 rounded-xl font-bold text-gray-600 hover:bg-gray-50 transition">ড্রাফট
+                    <button type="button" :disabled="isSubmitting" @click="saveAs('draft')"
+                        class="flex-1 md:flex-none px-6 py-2.5 bg-white border border-gray-200 rounded-xl font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer">ড্রাফট
                         রাখুন</button>
-                    <button type="submit"
-                        class="flex-1 md:flex-none px-8 py-2.5 bg-[#003557] hover:bg-[#004a7c] text-white rounded-xl font-bold shadow-lg shadow-blue-900/20 transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-paper-plane"></i> আপডেট করুন
+                    <button type="submit" :disabled="isSubmitting"
+                        class="flex-1 md:flex-none px-8 py-2.5 bg-[#003557] hover:bg-[#004a7c] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-bold shadow-lg shadow-blue-900/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i :class="isSubmitting ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-paper-plane'"></i>
+                        {{ isSubmitting ? 'আপডেট হচ্ছে...' : 'আপডেট করুন' }}
                     </button>
                 </div>
             </div>
@@ -235,6 +236,7 @@ export default {
             divisions: [],
             imagePreview: null,
             errors: {},
+            isSubmitting: false,
             id: this.$route.params.id
         }
     },
@@ -246,7 +248,6 @@ export default {
     mounted() {
 
         this.fetchCategories();
-        this.fetchDivisions();
         this.fetchDivisions();
         this.fetchNews();
 
@@ -359,7 +360,15 @@ export default {
                     Notification.error('Something went wrong');
                 });
         },
+        saveAs(status) {
+            this.form.status = status;
+            this.updateNews();
+        },
         updateNews() {
+            if (this.isSubmitting) return;
+            this.isSubmitting = true;
+            this.errors = {};
+
             let formData = new FormData();
             formData.append('_method', 'PUT');
 
@@ -396,15 +405,20 @@ export default {
                 headers: { 'Content-Type': 'multipart/form-data' }
             })
                 .then(response => {
-                    Notification.success('news updated successfully');
+                    Notification.success('নিউজ সফলভাবে আপডেট হয়েছে!');
                     this.$router.push({ name: 'adminNews' });
                 })
                 .catch(error => {
                     if (error.response?.status === 422) {
-                        this.errors = error.response.data.errors;
+                        this.errors = error.response.data.errors || {};
+                        const firstError = Object.values(this.errors).flat()[0];
+                        Notification.error(firstError || 'অনুগ্রহ করে প্রয়োজনীয় তথ্য সঠিকভাবে দিন।');
                     } else {
-                        Notification.error('update failed');
+                        Notification.error(error.response?.data?.message || 'নিউজ আপডেট করা যায়নি। আবার চেষ্টা করুন।');
                     }
+                })
+                .finally(() => {
+                    this.isSubmitting = false;
                 });
         }
     }

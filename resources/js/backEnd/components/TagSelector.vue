@@ -7,7 +7,7 @@
             class="w-full min-h-[46px] p-2 bg-gray-50 border border-gray-200 rounded-xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 transition-all cursor-text">
             <span v-for="(tag, idx) in selectedList" :key="tag"
                 class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary text-white text-xs font-semibold">
-                <span>#{{ tag }}</span>
+                <span>{{ tag }}</span>
                 <button type="button" @click.stop="removeAt(idx)" class="hover:text-rose-200 cursor-pointer leading-none">
                     <i class="fa-solid fa-xmark text-[11px]"></i>
                 </button>
@@ -28,7 +28,7 @@
             <button v-for="tag in suggestions" :key="tag.id" type="button"
                 @mousedown.prevent="selectTag(tag.name)"
                 class="w-full text-left px-3.5 py-2 text-sm text-gray-700 hover:bg-primary/5 hover:text-primary flex items-center justify-between transition cursor-pointer">
-                <span>#{{ tag.name }}</span>
+                <span>{{ tag.name }}</span>
                 <span class="text-[11px] text-gray-400">যোগ করুন</span>
             </button>
 
@@ -61,7 +61,7 @@ const allTags = ref([]);
 const query = ref('');
 const open = ref(false);
 
-const trimmedQuery = computed(() => query.value.replace(/,/g, '').trim());
+const trimmedQuery = computed(() => query.value.replace(/,/g, '').replace(/^#+/, '').trim());
 
 const selectedList = computed(() =>
     String(props.modelValue || '')

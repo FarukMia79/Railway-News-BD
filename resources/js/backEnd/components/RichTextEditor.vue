@@ -161,10 +161,11 @@
             :data-placeholder="placeholder"
             @input="onVisualInput"
             @click="onEditorClick"
+            @keydown="onEditorKeydown"
             @keyup="updateActive"
             @mouseup="updateActive"
             @focus="updateActive"
-            class="editor-body w-full min-h-[340px] max-h-[600px] overflow-y-auto p-4 outline-none text-base leading-relaxed text-gray-800">
+            class="editor-body w-full min-h-[340px] max-h-[600px] overflow-y-auto p-4 pb-12 outline-none text-base leading-relaxed text-gray-800">
         </div>
 
         <!-- Text (HTML source) editor -->
@@ -379,11 +380,47 @@ const btnClass = (isActive) => isActive
     ? 'bg-primary text-white border-primary shadow-2xs'
     : 'text-gray-700 border-transparent hover:bg-white hover:shadow-2xs hover:border-gray-300';
 
+function ensureTrailingParagraph() {
+    const el = editorRef.value;
+    if (!el) return null;
+    const last = el.lastElementChild;
+    if (last && (last.tagName === 'FIGURE' || last.tagName === 'IMG')) {
+        const p = document.createElement('p');
+        p.innerHTML = '<br>';
+        el.appendChild(p);
+        return p;
+    }
+    return null;
+}
+
+function ensureParagraphAfter(node) {
+    if (!node || !node.parentNode) return null;
+    let next = node.nextElementSibling;
+    if (!next || next.tagName === 'FIGURE' || next.tagName === 'IMG') {
+        const p = document.createElement('p');
+        p.innerHTML = '<br>';
+        node.parentNode.insertBefore(p, next);
+        return p;
+    }
+    return next;
+}
+
+function placeCaretInside(el) {
+    if (!el) return;
+    const range = document.createRange();
+    range.setStart(el, 0);
+    range.collapse(true);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+}
+
 function syncFromProp(val) {
     const html = val || '';
     rawHtml.value = html;
     if (editorRef.value && editorRef.value.innerHTML !== html) {
         editorRef.value.innerHTML = html;
+        ensureTrailingParagraph();
     }
 }
 
@@ -427,8 +464,49 @@ function onEditorClick(e) {
         imgWidth.value = e.target.style.width || '100%';
     } else {
         selectedImg.value = null;
+
+        // If user clicks empty space below a figure/image, place caret in a paragraph after it
+        const el = editorRef.value;
+        if (el && e.target === el) {
+            const figures = el.querySelectorAll('figure');
+            const lastBlock = el.lastElementChild;
+            if (lastBlock && (lastBlock.tagName === 'FIGURE' || lastBlock.tagName === 'IMG')) {
+                const rect = lastBlock.getBoundingClientRect();
+                if (e.clientY > rect.bottom - 2) {
+                    const p = ensureTrailingParagraph();
+                    if (p) {
+                        placeCaretInside(p);
+                        onVisualInput();
+                    }
+                }
+            } else if (figures.length && lastBlock?.tagName === 'P') {
+                const rect = lastBlock.getBoundingClientRect();
+                if (e.clientY > rect.top - 4) {
+                    placeCaretInside(lastBlock);
+                }
+            }
+        }
     }
     updateActive();
+}
+
+function onEditorKeydown(e) {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    const sel = window.getSelection();
+    const anchor = sel?.anchorNode;
+    if (!anchor) return;
+    const caption = (anchor.nodeType === 1 ? anchor : anchor.parentElement)?.closest?.('figcaption');
+    if (!caption) return;
+    const figure = caption.closest('figure');
+    if (!figure) return;
+
+    // Pressing Enter inside figcaption exits to a normal paragraph below the figure
+    e.preventDefault();
+    const p = ensureParagraphAfter(figure);
+    if (p) {
+        placeCaretInside(p);
+        onVisualInput();
+    }
 }
 
 function resizeImg(width) {
@@ -485,6 +563,9 @@ function setCaption() {
         cap.textContent = 'ছবির ক্যাপশন লিখুন...';
         figure.appendChild(cap);
     }
+
+    // Ensure there is always an editable paragraph right after the figure
+    ensureParagraphAfter(figure);
 
     // Focus directly inside figcaption so the user can type inline right under the image
     const range = document.createRange();
@@ -765,4 +846,11 @@ function onFilePick(e) {
 .editor-body :deep(figure) { margin: 1rem 0; }
 .editor-body :deep(figure img) { margin: 0; }
 .editor-body :deep(figcaption) { font-size: 0.875rem; color: #475569; padding: 0.5rem 0 0.6rem; border-bottom: 1px solid #e2e8f0; line-height: 1.5; }
+.editor-body :deep(figure + p:empty::before),
+.editor-body :deep(figure + p:has(> br:only-child)::before) {
+    content: 'এখানে ক্লিক করে পরবর্তী খবর লিখুন...';
+    color: #9ca3af;
+    font-size: 0.9rem;
+    pointer-events: none;
+}
 </style>
