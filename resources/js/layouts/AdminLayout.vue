@@ -24,7 +24,7 @@ import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import Navbar from '../backEnd/layout/Navbar.vue';
 import SideBar from '../backEnd/layout/SideBar.vue';
-import { startNotificationPolling, stopNotificationPolling } from '../Helpers/AdminStore';
+import { refreshUser, startNotificationPolling, stopNotificationPolling } from '../Helpers/AdminStore';
 import { site } from '../Helpers/Site';
 
 const isSidebarOpen = ref(false);
@@ -40,7 +40,10 @@ watch(() => site.settings?.site_name, (name) => {
     if (name) document.title = `অ্যাডমিন প্যানেল | ${name}`;
 }, { immediate: true });
 
-onMounted(startNotificationPolling);
+onMounted(() => {
+    refreshUser();
+    startNotificationPolling();
+});
 onBeforeUnmount(stopNotificationPolling);
 </script>
 

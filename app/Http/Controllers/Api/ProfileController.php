@@ -52,9 +52,13 @@ class ProfileController extends Controller
             $file = $request->file('image');
             $name = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
 
-            $image = (new ImageManager(new Driver()))->read($file);
-            $image->cover(300, 300);
-            $image->save($folder . $name);
+            if (extension_loaded('gd')) {
+                $image = (new ImageManager(new Driver()))->read($file);
+                $image->cover(300, 300);
+                $image->save($folder . $name);
+            } else {
+                $file->move($folder, $name);
+            }
 
             if ($user->image && is_file(public_path($user->image))) {
                 @unlink(public_path($user->image));

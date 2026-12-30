@@ -14,6 +14,17 @@ export function setUser(user) {
     AppStorage.storeUser(user);
 }
 
+export async function refreshUser() {
+    try {
+        const { data } = await window.axios.get('/api/profile');
+        if (data?.user) {
+            setUser(data.user);
+        }
+    } catch (e) {
+        /* ignore - keep cached user if request fails */
+    }
+}
+
 export function can(...roles) {
     return !!admin.user && roles.includes(admin.user.role);
 }

@@ -129,6 +129,8 @@
 </template>
 
 <script>
+import { admin, refreshUser } from '../../../Helpers/AdminStore';
+
 export default {
     data() {
         return {
@@ -195,6 +197,9 @@ export default {
 
             axios.post(`/api/users/${this.id}`, formData)
                 .then(response => {
+                    if (String(this.id) === String(admin.user?.id)) {
+                        refreshUser();
+                    }
                     Notification.success('User updated successfully');
                     this.$router.push('/admin/users');
                 })
